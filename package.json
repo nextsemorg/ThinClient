@@ -1,0 +1,20 @@
+{
+  "name": "nextsem-thinclient-hub",
+  "version": "1.0.0",
+  "description": "Master Windows 11 Multi-Seat & Thin Client Infrastructure Website and Toolkit",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "thinclient",
+    "windows-11",
+    "rdp",
+    "multi-session",
+    "wtware",
+    "nextsem"
+  ],
+  "author": "NextSem Ecosystem",
+  "license": "MIT"
+}

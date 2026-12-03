@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NextSem ThinClient Hub | Easy 5-Step Windows 11 Verifiable Setup</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfeff',
+              100: '#cffafe',
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+              900: '#164e63',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-cyan-500 selection:text-white">
+
+  <!-- Ambient Backdrop Glow -->
+  <div class="ambient-glow-top"></div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-50 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <img src="assets/favicon.svg" alt="NextSem ThinClient Logo" class="w-9 h-9 rounded-lg shadow-lg group-hover:scale-105 transition-transform duration-200">
+        <div>
+          <span class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 via-sky-300 to-emerald-400 bg-clip-text text-transparent">
+            NextSem ThinClient
+          </span>
+          <span class="text-[10px] text-slate-400 block -mt-1 font-mono tracking-wider">EASY 5-STEP VERIFIED GUIDE</span>
+        </div>
+      </a>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 1-Click Verification Download -->
+        <a href="scripts/verify-host.bat" download class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/60 text-xs font-bold transition-all shadow-md shadow-emerald-500/10">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <span class="hidden sm:inline">1-Click Host Verifier</span>
+          <span class="sm:hidden">Verify PC</span>
+        </a>
+
+        <!-- 1-Click Setup Script -->
+        <a href="scripts/setup-windows11-host.ps1" download class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold shadow-md shadow-cyan-500/20 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span class="hidden sm:inline">Setup Script (.ps1)</span>
+          <span class="sm:hidden">Script</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Navigation Tab Bar -->
+    <div class="border-t border-slate-900 bg-slate-950/70 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-2 sm:space-x-4 py-1.5 text-xs sm:text-sm whitespace-nowrap">
+        <button class="nav-tab-btn active px-3 py-2 flex items-center gap-1.5" data-target="tab-wizard">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <strong>5-Step Guided Wizard (Start Here)</strong>
+        </button>
+        <button class="nav-tab-btn px-3 py-2 flex items-center gap-1.5" data-target="tab-generators">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+          Script &amp; WTware Generators
+        </button>
+        <button class="nav-tab-btn px-3 py-2 flex items-center gap-1.5" data-target="tab-calculator">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          Hardware &amp; RAM Sizing
+        </button>
+        <button class="nav-tab-btn px-3 py-2 flex items-center gap-1.5" data-target="tab-troubleshooting">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          Diagnostics &amp; FAQ
+        </button>
+        <button class="nav-tab-btn px-3 py-2 flex items-center gap-1.5" data-target="tab-overview">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+          Architecture &amp; Theory
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative pt-8 pb-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-500/30 text-cyan-300 text-xs font-semibold mb-4">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      Fool-Proof Setup &bull; Verifiable After Every Step
+    </div>
+
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto leading-tight">
+      Windows 11 Thin Client Setup: <br>
+      <span class="bg-gradient-to-r from-cyan-400 via-sky-300 to-emerald-400 bg-clip-text text-transparent">
+        Simple, Step-by-Step &amp; Verified
+      </span>
+    </h1>
+
+    <p class="mt-3 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
+      No confusion, no guesswork. Follow each step in order, run the verification test, and proceed only when confirmed working.
+    </p>
+  </section>
+
+  <!-- MAIN CONTAINER -->
+  <main id="main-content-start" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+    <!-- ========================================================================= -->
+    <!-- TAB: 5-STEP GUIDED WIZARD (PRIMARY DEFAULT) -->
+    <!-- ========================================================================= -->
+    <section id="tab-wizard" class="tab-section space-y-8">
+      
+      <!-- Progress Bar & Automatic Verification Banner -->
+      <div class="glass-card p-6 rounded-2xl border-slate-800 space-y-4">
+        
+        <!-- Header row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-slate-400 font-mono">YOUR SETUP PROGRESS</div>
+            <div class="text-lg font-bold text-white flex items-center gap-2 mt-0.5">
+              <span id="wizard-steps-status">0 of 5 Steps Verified</span>
+              <span id="wizard-progress-percent" class="text-xs px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-500/30 font-mono">0% Complete</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-reset-wizard" class="text-xs text-slate-400 hover:text-red-400 underline py-1 px-2">
+              Reset Progress
+            </button>
+            <a href="scripts/verify-host.bat" download class="px-3.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 text-xs font-bold transition-all flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              Run 1-Click Auto Verifier (.bat)
+            </a>
+          </div>
+        </div>
+
+        <!-- Progress Bar Track -->
+        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+          <div id="wizard-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-500 ease-out" style="width: 0%;"></div>
+        </div>
+
+        <!-- Quick Explainer Banner -->
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 flex items-start gap-2.5">
+          <svg class="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <div>
+            <strong>How this works:</strong> Complete each step on your Windows 11 Host PC. Run the <strong>"How to Verify"</strong> command at each step. Once your terminal matches the expected output, click the green <strong>"Verify &amp; Mark Complete"</strong> button to unlock the next step.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- STEP 1: HOST IP & NETWORK -->
+      <!-- ======================================================= -->
+      <div id="step-card-1" class="glass-card step-card p-6 sm:p-7 rounded-2xl border-slate-800 space-y-5">
+        
+        <!-- Step Title Header -->
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="step-number">1</div>
+            <div>
+              <div class="text-[11px] text-cyan-400 font-mono font-bold tracking-wider">STEP 1 OF 5</div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">Find Your Windows 11 Host IP Address</h2>
+            </div>
+          </div>
+          <span id="step-badge-1" class="step-badge-status bg-amber-500/20 text-amber-400 border border-amber-500/40">PENDING CHECK</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300">
+          Your Thin Clients need to connect to this Windows 11 PC over the local network (LAN). We need to know this PC's local IPv4 address (e.g. <code>192.168.1.100</code> or <code>192.168.0.100</code>).
+        </p>
+
+        <!-- Action Box -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            1. Open PowerShell (Admin) and run this command:
+          </div>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyToClipboard('cmd-step-1')">Copy</button>
+            <span id="cmd-step-1"><span class="command">Get-NetIPAddress</span> <span class="param">-AddressFamily</span> IPv4 | <span class="keyword">Where-Object</span> { <span class="param">$_</span>.InterfaceAlias <span class="param">-notmatch</span> <span class="string">"Loopback|vEthernet"</span> } | <span class="command">Format-Table</span> InterfaceAlias, IPAddress</span>
+          </div>
+        </div>
+
+        <!-- Verification Box -->
+        <div class="verify-box">
+          <div class="verify-header">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            HOW TO VERIFY STEP 1 (Expected Result):
+          </div>
+          <div class="text-slate-300 text-xs">
+            You will see a table listing your network card and an IP address like:
+          </div>
+          <div class="mt-1.5 p-2 rounded bg-black/60 text-emerald-400 text-xs font-mono">
+            InterfaceAlias &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; IPAddress<br>
+            -------------- &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ---------<br>
+            Ethernet &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 192.168.1.100
+          </div>
+        </div>
+
+        <!-- Interactive IP Stash -->
+        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs text-slate-300">
+            <strong>Enter your Host IP here:</strong> (It will auto-populate for all later steps)
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="step-host-ip" placeholder="e.g. 192.168.1.100" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-mono w-44 focus:outline-none focus:border-cyan-400">
+            <button id="btn-verify-step-1" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold transition-all shadow-md shadow-cyan-500/20">
+              Verify &amp; Mark Complete &rarr;
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- STEP 2: ENABLE REMOTE DESKTOP & FIREWALL PORT 3389 -->
+      <!-- ======================================================= -->
+      <div id="step-card-2" class="glass-card step-card p-6 sm:p-7 rounded-2xl border-slate-800 space-y-5">
+        
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="step-number">2</div>
+            <div>
+              <div class="text-[11px] text-cyan-400 font-mono font-bold tracking-wider">STEP 2 OF 5</div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">Enable Remote Desktop (RDP) &amp; Open Port 3389</h2>
+            </div>
+          </div>
+          <span id="step-badge-2" class="step-badge-status bg-amber-500/20 text-amber-400 border border-amber-500/40">PENDING CHECK</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300">
+          Windows 11 must accept incoming Remote Desktop Protocol (RDP) traffic on <strong>TCP Port 3389</strong> and Windows Defender Firewall must not block it.
+        </p>
+
+        <!-- Action Box -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            1. Run this in PowerShell (Admin) to enable RDP and firewall:
+          </div>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyToClipboard('cmd-step-2')">Copy</button>
+            <span id="cmd-step-2"><span class="comment"># Enable RDP Registry</span>
+<span class="command">Set-ItemProperty</span> <span class="param">-Path</span> <span class="string">'HKLM:\System\CurrentControlSet\Control\Terminal Server'</span> <span class="param">-Name</span> <span class="string">"fDenyTSConnections"</span> <span class="param">-Value</span> 0
+<span class="command">Set-Service</span> <span class="param">-Name</span> <span class="string">"TermService"</span> <span class="param">-StartupType</span> Automatic; <span class="command">Start-Service</span> <span class="param">-Name</span> <span class="string">"TermService"</span>
+<span class="command">Enable-NetFirewallRule</span> <span class="param">-DisplayGroup</span> <span class="string">"Remote Desktop"</span></span>
+          </div>
+        </div>
+
+        <!-- Verification Box -->
+        <div class="verify-box">
+          <div class="verify-header">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            HOW TO VERIFY STEP 2 (Run this verification command):
+          </div>
+          <div class="code-block mt-1">
+            <button class="copy-btn" onclick="copyToClipboard('cmd-verify-2')">Copy</button>
+            <span id="cmd-verify-2"><span class="command">netstat</span> <span class="param">-ano</span> | <span class="command">findstr</span> <span class="string">":3389"</span></span>
+          </div>
+          <div class="text-slate-300 text-xs mt-2">
+            Expected Output (You MUST see <strong>LISTENING</strong>):
+          </div>
+          <div class="mt-1 p-2 rounded bg-black/60 text-emerald-400 text-xs font-mono">
+            TCP &nbsp;&nbsp;&nbsp; 0.0.0.0:3389 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0.0.0.0:0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; LISTENING
+          </div>
+        </div>
+
+        <!-- Mark Button -->
+        <div class="flex justify-end pt-2">
+          <button id="btn-verify-step-2" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold transition-all shadow-md shadow-cyan-500/20">
+            Verify &amp; Mark Complete &rarr;
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- STEP 3: ENABLE MULTI-USER CONCURRENT SESSIONS -->
+      <!-- ======================================================= -->
+      <div id="step-card-3" class="glass-card step-card p-6 sm:p-7 rounded-2xl border-slate-800 space-y-5">
+        
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="step-number">3</div>
+            <div>
+              <div class="text-[11px] text-cyan-400 font-mono font-bold tracking-wider">STEP 3 OF 5</div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">Unlock Multi-User Concurrent Sessions</h2>
+            </div>
+          </div>
+          <span id="step-badge-3" class="step-badge-status bg-amber-500/20 text-amber-400 border border-amber-500/40">PENDING CHECK</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300">
+          Standard Windows 11 only permits <strong>1 user logged in</strong> at a time (if user 2 connects, user 1 gets kicked out). Running <strong>SuperRDP2</strong> or <strong>RDP Wrapper</strong> unlocks true terminal services so multiple thin clients work simultaneously!
+        </p>
+
+        <!-- Specific Build 10.0.26100.9549 Fix Banner -->
+        <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-950 via-slate-900 to-cyan-950 border border-emerald-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+              Detected Build 10.0.26100.9549 &bull; Instant 1-Click Fix
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">
+              If your RDPConf shows <strong>[not supported]</strong> in red, run this tool to automatically append the 26100 offsets to <code>rdpwrap.ini</code>.
+            </p>
+          </div>
+          <a href="scripts/fix-rdpwrap-26100.bat" download class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-500/20 transition-all whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            Run fix-rdpwrap-26100.bat
+          </a>
+        </div>
+
+        <!-- Option 2: Direct Download Links Grid -->
+        <div class="space-y-3">
+          <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            Option 2: Direct Manual Download &amp; Install:
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            
+            <!-- SuperRDP2 Card -->
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-700/80 space-y-3">
+              <div>
+                <div class="text-cyan-400 font-bold text-sm flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-500/40 text-[10px]">RECOMMENDED</span>
+                  SuperRDP2 (for Windows 11 23H2 / 24H2)
+                </div>
+                <p class="text-xs text-slate-400 mt-1">
+                  Hooks into Windows <code>termsrv.dll</code> dynamically via memory scanning. Works on the newest builds.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <a href="tools/SuperRDP2.zip" download class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                  Direct Download SuperRDP2.zip (Local)
+                </a>
+                <a href="https://github.com/anhkgg/SuperRDP/releases" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs flex items-center gap-1">
+                  GitHub Releases &nearr;
+                </a>
+              </div>
+
+              <div class="text-[11px] text-slate-400 font-mono bg-black/40 p-2 rounded border border-slate-800">
+                1. Extract SuperRDP2.zip<br>
+                2. Right-click <strong>install.bat</strong> &rarr; Run as Administrator.
+              </div>
+            </div>
+
+            <!-- RDP Wrapper Card -->
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-700/80 space-y-3">
+              <div>
+                <div class="text-emerald-400 font-bold text-sm">
+                  RDP Wrapper Library (Classic)
+                </div>
+                <p class="text-xs text-slate-400 mt-1">
+                  The original open-source multi-seat framework for earlier Windows 11 / 10 releases.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <a href="https://github.com/stascorp/rdpwrap/releases/download/v1.6.2/RDPWrap-v1.6.2.zip" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 transition-all">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                  Download RDPWrap-v1.6.2.zip
+                </a>
+                <a href="https://raw.githubusercontent.com/affinityv/INI-RDPWRAP/master/rdpwrap.ini" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs flex items-center gap-1">
+                  Latest rdpwrap.ini &nearr;
+                </a>
+              </div>
+
+              <div class="text-[11px] text-slate-400 font-mono bg-black/40 p-2 rounded border border-slate-800">
+                1. Extract RDPWrap-v1.6.2.zip<br>
+                2. Right-click <strong>install.bat</strong> &rarr; Run as Administrator.
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Windows Defender Alert Box -->
+        <div class="p-4 rounded-xl bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 space-y-1.5">
+          <div class="font-bold flex items-center gap-2 text-amber-300">
+            <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            Why Windows Defender might show an alert:
+          </div>
+          <p>
+            Because SuperRDP and RDP Wrapper modify Windows Remote Desktop memory to bypass single-session restrictions, Windows Defender flags them as <em>HackTool:Win32/AutoRDP</em>. This is completely safe and standard for terminal server patching.
+          </p>
+          <p class="text-[11px] text-amber-300/80">
+            <strong>If blocked:</strong> Open <em>Windows Security &gt; Virus &amp; threat protection &gt; Protection history &gt; Click the item &gt; Select "Allow on device"</em>, or run our automated <code>install-multisession.bat</code> above.
+          </p>
+        </div>
+
+        <!-- Verification Box -->
+        <div class="verify-box">
+          <div class="verify-header">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            HOW TO VERIFY STEP 3 (Open RDPConf.exe):
+          </div>
+          <div class="text-slate-300 text-xs">
+            Open <code>RDPConf.exe</code> from the extracted SuperRDP2 or RDPWrap folder. All 3 indicators must show <strong>GREEN</strong>:
+          </div>
+          <div class="mt-2 p-2.5 rounded bg-black/60 text-xs font-mono space-y-1">
+            <div class="text-emerald-400">&bull; Wrapper state: &nbsp;Installed [1.6.2]</div>
+            <div class="text-emerald-400">&bull; Service state: &nbsp;Running</div>
+            <div class="text-emerald-400">&bull; Listener state: Listening [Fully Supported]</div>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-2">
+            <em>Tip: If Listener says "Not Supported", update your rdpwrap.ini or switch to SuperRDP2.</em>
+          </div>
+        </div>
+
+        <!-- Mark Button -->
+        <div class="flex justify-end pt-2">
+          <button id="btn-verify-step-3" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold transition-all shadow-md shadow-cyan-500/20">
+            Verify &amp; Mark Complete &rarr;
+          </button>
+        </div>
+
+      </div>
+
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- STEP 4: CREATE CLIENT USER ACCOUNTS -->
+      <!-- ======================================================= -->
+      <div id="step-card-4" class="glass-card step-card p-6 sm:p-7 rounded-2xl border-slate-800 space-y-5">
+        
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="step-number">4</div>
+            <div>
+              <div class="text-[11px] text-cyan-400 font-mono font-bold tracking-wider">STEP 4 OF 5</div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">Create Client User Accounts in Windows 11</h2>
+            </div>
+          </div>
+          <span id="step-badge-4" class="step-badge-status bg-amber-500/20 text-amber-400 border border-amber-500/40">PENDING CHECK</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300">
+          Each thin client workstation needs an account to log in. We will create 5 accounts (<code class="text-cyan-300">Client01</code> to <code class="text-cyan-300">Client05</code>) with password <code class="text-cyan-300">User@ThinClient123</code> and add them to the <strong>Remote Desktop Users</strong> group.
+        </p>
+
+        <!-- Action Box -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            1. Run this in PowerShell (Admin) to create user accounts:
+          </div>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyToClipboard('cmd-step-4')">Copy</button>
+            <span id="cmd-step-4"><span class="param">$pass</span> = <span class="command">ConvertTo-SecureString</span> <span class="string">"User@ThinClient123"</span> <span class="param">-AsPlainText</span> <span class="param">-Force</span>
+1..5 | <span class="keyword">ForEach-Object</span> {
+    <span class="param">$name</span> = <span class="string">"Client{0:D2}"</span> <span class="param">-f</span> <span class="keyword">$_</span>
+    <span class="command">New-LocalUser</span> <span class="param">-Name</span> <span class="param">$name</span> <span class="param">-Password</span> <span class="param">$pass</span> <span class="param">-FullName</span> <span class="string">"Thin Client $_"</span> <span class="param">-PasswordNeverExpires</span> <span class="param">-ErrorAction</span> SilentlyContinue
+    <span class="command">Add-LocalGroupMember</span> <span class="param">-Group</span> <span class="string">"Remote Desktop Users"</span> <span class="param">-Member</span> <span class="param">$name</span> <span class="param">-ErrorAction</span> SilentlyContinue
+}
+<span class="command">Write-Host</span> <span class="string">"Client accounts created and added to Remote Desktop Users!"</span> <span class="param">-ForegroundColor</span> Green</span>
+          </div>
+        </div>
+
+        <!-- Verification Box -->
+        <div class="verify-box">
+          <div class="verify-header">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            HOW TO VERIFY STEP 4 (Check User Group Members):
+          </div>
+          <div class="code-block mt-1">
+            <button class="copy-btn" onclick="copyToClipboard('cmd-verify-4')">Copy</button>
+            <span id="cmd-verify-4"><span class="command">Get-LocalGroupMember</span> <span class="param">-Group</span> <span class="string">"Remote Desktop Users"</span></span>
+          </div>
+          <div class="text-slate-300 text-xs mt-2">
+            Expected Output (You should see your client accounts listed):
+          </div>
+          <div class="mt-1 p-2 rounded bg-black/60 text-emerald-400 text-xs font-mono">
+            ObjectClass &nbsp;&nbsp;&nbsp; Name &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; PrincipalSource<br>
+            ----------- &nbsp;&nbsp;&nbsp; ---- &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ---------------<br>
+            User &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; DESKTOP\Client01 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Local<br>
+            User &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; DESKTOP\Client02 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Local<br>
+            User &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; DESKTOP\Client03 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Local
+          </div>
+        </div>
+
+        <!-- Mark Button -->
+        <div class="flex justify-end pt-2">
+          <button id="btn-verify-step-4" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold transition-all shadow-md shadow-cyan-500/20">
+            Verify &amp; Mark Complete &rarr;
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- STEP 5: FLASH USB & CONNECT FROM THIN CLIENT -->
+      <!-- ======================================================= -->
+      <div id="step-card-5" class="glass-card step-card p-6 sm:p-7 rounded-2xl border-slate-800 space-y-5">
+        
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="step-number">5</div>
+            <div>
+              <div class="text-[11px] text-cyan-400 font-mono font-bold tracking-wider">STEP 5 OF 5</div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">Flash USB &amp; Boot the Thin Client PC</h2>
+            </div>
+          </div>
+          <span id="step-badge-5" class="step-badge-status bg-amber-500/20 text-amber-400 border border-amber-500/40">FINAL STEP</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300">
+          Now we configure the endpoint Thin Client terminal. We will use <strong>WTware</strong> (a free 30MB micro-OS) to boot directly into the Windows 11 login prompt.
+        </p>
+
+        <!-- Action Box -->
+        <div class="space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs space-y-1.5">
+              <div class="text-cyan-400 font-bold flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-cyan-950 border border-cyan-500/50 flex items-center justify-center text-[10px]">A</span>
+                Flash USB Drive
+              </div>
+              <p class="text-slate-400">
+                1. Plug any cheap USB flash drive (1GB+) into your Windows 11 PC.<br>
+                2. Install WTware and open <strong>WTware Boot Disk Creator</strong>.<br>
+                3. Click <strong>"Make USB Boot Disk"</strong>.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs space-y-1.5">
+              <div class="text-emerald-400 font-bold flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-emerald-950 border border-emerald-500/50 flex items-center justify-center text-[10px]">B</span>
+                Set Host IP
+              </div>
+              <p class="text-slate-400">
+                In WTware configuration, set:
+                <code class="block mt-1 p-1 bg-black/60 rounded text-cyan-300 font-mono">server=<span class="sync-host-ip font-bold">192.168.1.100</span></code>
+                (This tells the Thin Client which PC to connect to).
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs space-y-1.5">
+              <div class="text-sky-400 font-bold flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-sky-950 border border-sky-500/50 flex items-center justify-center text-[10px]">C</span>
+                Boot Thin Client
+              </div>
+              <p class="text-slate-400">
+                1. Plug USB into Thin Client PC.<br>
+                2. Connect LAN cable, monitor, keyboard &amp; mouse.<br>
+                3. Turn ON and press <kbd class="px-1 bg-slate-800 rounded">F12</kbd> / <kbd class="px-1 bg-slate-800 rounded">F9</kbd> to boot from USB.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Verification Box -->
+        <div class="verify-box">
+          <div class="verify-header">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            HOW TO VERIFY STEP 5 (Final Live Test):
+          </div>
+          <div class="text-slate-300 text-xs space-y-1.5">
+            <div>1. Within <strong>5 seconds</strong> of turning on the Thin Client, you will see the WTware boot screen.</div>
+            <div>2. The Windows 11 Login prompt will appear on the Thin Client monitor!</div>
+            <div>3. Enter Username: <code class="text-cyan-300 font-mono">Client01</code> &bull; Password: <code class="text-cyan-300 font-mono">User@ThinClient123</code>.</div>
+            <div>4. <strong>The full Windows 11 Desktop loads!</strong> Your Thin Client is now 100% operational!</div>
+          </div>
+        </div>
+
+        <!-- Final Mark Button -->
+        <div class="flex justify-end pt-2">
+          <button id="btn-verify-step-5" class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs font-extrabold transition-all shadow-lg shadow-emerald-500/30 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            Complete &amp; Verify All Steps!
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- ALL DONE CELEBRATORY BANNER (Hidden until 100%) -->
+      <!-- ======================================================= -->
+      <div id="wizard-all-done-banner" class="hidden p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-emerald-950 via-slate-900 to-cyan-950 border-2 border-emerald-500 shadow-2xl text-center space-y-3">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-emerald-400">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+        <h2 class="text-2xl font-black text-white">Congratulations! All 5 Steps Verified!</h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
+          Your Windows 11 PC is now actively hosting multiple Thin Client workstations. You can now plug in 5, 10, or 20 clients on your network.
+        </p>
+        <div class="pt-2 flex justify-center gap-3">
+          <a href="#" onclick="switchTab('tab-generators')" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">
+            Generate More Accounts / Configs &rarr;
+          </a>
+          <a href="#" onclick="switchTab('tab-calculator')" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-700">
+            Check RAM &amp; Capacity Calculator &rarr;
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB: INTERACTIVE CONFIG GENERATORS -->
+    <!-- ========================================================================= -->
+    <section id="tab-generators" class="tab-section hidden space-y-8">
+      
+      <!-- Script Generator Card -->
+      <div class="glass-card p-6 sm:p-8 rounded-2xl border-slate-800">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+              Windows 11 Host Setup Script Generator
+            </h2>
+            <p class="text-slate-400 text-xs sm:text-sm mt-1">
+              Customize client count, prefix, and default password to generate an automated PowerShell script.
+            </p>
+          </div>
+          <button id="btn-download-ps1" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-cyan-500/20 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Download .ps1
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Number of Client Accounts</label>
+            <input type="number" id="gen-client-count" value="5" min="1" max="50" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Username Prefix</label>
+            <input type="text" id="gen-username-prefix" value="Client" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Default Password</label>
+            <input type="text" id="gen-default-pass" value="User@ThinClient123" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+          </div>
+        </div>
+
+        <div class="code-block max-h-80">
+          <button class="copy-btn" onclick="copyToClipboard('gen-script-output')">Copy Script</button>
+          <pre id="gen-script-output" class="text-xs"></pre>
+        </div>
+      </div>
+
+      <!-- WTware Profile Generator Card -->
+      <div class="glass-card p-6 sm:p-8 rounded-2xl border-slate-800">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+              WTware <code class="text-emerald-300 font-mono">wtware.config</code> Profile Generator
+            </h2>
+            <p class="text-slate-400 text-xs sm:text-sm mt-1">
+              Build your thin client boot profile with screen resolution, sound, and USB pen drive sharing.
+            </p>
+          </div>
+          <button id="btn-download-wtware" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-500/20 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Download wtware.config
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Host Windows 11 IP</label>
+            <input type="text" id="wt-host-ip" value="192.168.1.100" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Display Resolution</label>
+            <select id="wt-resolution" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+              <option value="1920x1080" selected>1920 &times; 1080 (Full HD)</option>
+              <option value="1366x768">1366 &times; 768 (HD Ready)</option>
+              <option value="1280x1024">1280 &times; 1024 (5:4 Square)</option>
+              <option value="auto">Auto-Detect Monitor</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 pt-6">
+            <input type="checkbox" id="wt-audio" checked class="w-4 h-4 rounded text-cyan-500 focus:ring-0">
+            <label for="wt-audio" class="text-xs font-medium text-slate-300">Enable Sound &amp; Mic</label>
+          </div>
+          <div class="flex items-center gap-2 pt-6">
+            <input type="checkbox" id="wt-usb" checked class="w-4 h-4 rounded text-cyan-500 focus:ring-0">
+            <label for="wt-usb" class="text-xs font-medium text-slate-300">Redirect USB Drives</label>
+          </div>
+          <div class="flex items-center gap-2 pt-6">
+            <input type="checkbox" id="wt-printer" class="w-4 h-4 rounded text-cyan-500 focus:ring-0">
+            <label for="wt-printer" class="text-xs font-medium text-slate-300">Share USB Printer</label>
+          </div>
+        </div>
+
+        <div class="code-block max-h-60">
+          <button class="copy-btn" onclick="copyToClipboard('wt-config-output')">Copy Config</button>
+          <pre id="wt-config-output" class="text-xs"></pre>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB: HARDWARE & CAPACITY CALCULATOR -->
+    <!-- ========================================================================= -->
+    <section id="tab-calculator" class="tab-section hidden space-y-8">
+      
+      <div class="glass-card p-6 sm:p-8 rounded-2xl border-slate-800">
+        <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+          Host Hardware &amp; RAM Capacity Calculator
+        </h2>
+        <p class="text-slate-400 text-xs sm:text-sm mt-1">
+          Adjust the sliders below to calculate recommended Host CPU, RAM, and SSD storage.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 p-5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs sm:text-sm font-bold text-white">Number of Thin Clients:</label>
+              <span id="calc-clients-count" class="px-3 py-1 rounded bg-cyan-500/20 text-cyan-300 font-mono font-extrabold text-sm">8</span>
+            </div>
+            <input type="range" id="calc-clients-slider" min="1" max="30" value="8" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+              <span>1 Client</span>
+              <span>10 Clients</span>
+              <span>20 Clients</span>
+              <span>30 Clients</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs sm:text-sm font-bold text-white block mb-2">Expected User Workload:</label>
+            <select id="calc-workload" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+              <option value="basic">Light Office / Billing / Web Browsing (2 GB RAM / user)</option>
+              <option value="school" selected>School / College Lab (Python, VS Code, Typing) (3 GB RAM / user)</option>
+              <option value="heavy">Heavy Multitasking / Photoshop / Multiple Tabs (4.5 GB RAM / user)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-xl bg-slate-900 border border-cyan-500/30">
+            <div class="text-xs text-slate-400 uppercase font-mono">Recommended Host RAM</div>
+            <div id="res-ram" class="text-xl sm:text-2xl font-extrabold text-white mt-1">32 GB</div>
+            <div class="text-[11px] text-slate-500 mt-1">DDR4 / DDR5 Dual Channel</div>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-900 border border-emerald-500/30">
+            <div class="text-xs text-slate-400 uppercase font-mono">Recommended Host CPU</div>
+            <div id="res-cpu" class="text-xs sm:text-sm font-bold text-emerald-300 mt-2">Intel Core i5 / AMD Ryzen 7</div>
+            <div class="text-[11px] text-slate-500 mt-1">Multi-core processor</div>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-900 border border-sky-500/30">
+            <div class="text-xs text-slate-400 uppercase font-mono">Fast Host Storage</div>
+            <div id="res-ssd" class="text-xs sm:text-sm font-bold text-sky-300 mt-2">512 GB M.2 NVMe SSD</div>
+            <div class="text-[11px] text-slate-500 mt-1">Crucial for multi-user I/O</div>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-900 border border-purple-500/30">
+            <div class="text-xs text-slate-400 uppercase font-mono">Annual Energy Savings</div>
+            <div id="res-power-kwh" class="text-lg font-bold text-purple-300 mt-1">2,880 kWh / yr</div>
+            <div id="res-power-cost" class="text-[11px] text-slate-400 mt-0.5">₹24,480 saved annually</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB: DIAGNOSTICS & SEARCHABLE FAQS -->
+    <!-- ========================================================================= -->
+    <section id="tab-troubleshooting" class="tab-section hidden space-y-8">
+      
+      <div class="glass-card p-6 sm:p-8 rounded-2xl border-slate-800">
+        <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+          Interactive Issue Diagnostics &amp; Fixes
+        </h2>
+        <p class="text-slate-400 text-xs sm:text-sm mt-1">
+          Click on any symptom to reveal the exact verified fix commands.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
+          <button class="diagnostic-card text-left p-4 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 transition-all cursor-pointer" data-issue="err-cant-connect">
+            <div class="text-red-400 text-xs font-bold font-mono">ERROR 0x204</div>
+            <div class="text-sm font-bold text-white mt-1">Can't Connect to Host / Timeout</div>
+            <div class="text-[11px] text-slate-400 mt-1">Host unreachable from Thin Client</div>
+          </button>
+
+          <button class="diagnostic-card text-left p-4 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 transition-all cursor-pointer" data-issue="err-single-session">
+            <div class="text-amber-400 text-xs font-bold font-mono">SESSION CONFLICT</div>
+            <div class="text-sm font-bold text-white mt-1">"Another user is logged in"</div>
+            <div class="text-[11px] text-slate-400 mt-1">Kicks out current desktop session</div>
+          </button>
+
+          <button class="diagnostic-card text-left p-4 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 transition-all cursor-pointer" data-issue="err-rdpwrap-listener">
+            <div class="text-purple-400 text-xs font-bold font-mono">RDP WRAPPER ISSUE</div>
+            <div class="text-sm font-bold text-white mt-1">[Listener: Not Listening]</div>
+            <div class="text-[11px] text-slate-400 mt-1">termsrv.dll build version mismatch</div>
+          </button>
+
+          <button class="diagnostic-card text-left p-4 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 transition-all cursor-pointer" data-issue="err-no-audio">
+            <div class="text-blue-400 text-xs font-bold font-mono">AUDIO ISSUE</div>
+            <div class="text-sm font-bold text-white mt-1">No Sound or Audio Lagging</div>
+            <div class="text-[11px] text-slate-400 mt-1">Client headphones/speakers mute</div>
+          </button>
+
+          <button class="diagnostic-card text-left p-4 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 transition-all cursor-pointer" data-issue="err-usb-pendrive">
+            <div class="text-emerald-400 text-xs font-bold font-mono">PERIPHERAL ISSUE</div>
+            <div class="text-sm font-bold text-white mt-1">USB Pen Drive Not Showing</div>
+            <div class="text-[11px] text-slate-400 mt-1">Flash drive plugged into thin client</div>
+          </button>
+        </div>
+
+        <div id="diagnostic-solution" class="mt-6">
+          <div class="p-5 rounded-xl bg-slate-900/50 border border-dashed border-slate-800 text-center text-slate-500 text-xs">
+            Select any symptom card above to display the step-by-step diagnostic and fix commands.
+          </div>
+        </div>
+      </div>
+
+      <!-- Searchable FAQ Section -->
+      <div class="glass-card p-6 sm:p-8 rounded-2xl border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-white">Frequently Asked Questions</h3>
+            <p class="text-xs text-slate-400">Search answers to common multi-seat questions.</p>
+          </div>
+          <div class="w-full sm:w-72">
+            <input type="text" id="faq-search-input" placeholder="Search FAQs..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <details class="faq-item p-4 rounded-xl bg-slate-900/90 border border-slate-800 group cursor-pointer">
+            <summary class="flex justify-between items-center text-sm font-bold text-slate-200 list-none">
+              <span>Can I use Windows 11 Home as the Host PC?</span>
+              <span class="arrow-icon transition-transform text-cyan-400">&darr;</span>
+            </summary>
+            <div class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800 pt-3">
+              Windows 11 Home does not have the native Remote Desktop Host feature built-in. However, using <strong>RDP Wrapper Library</strong> or upgrading to <strong>Windows 11 Pro</strong> unlocks full RDP host capabilities. For production labs and schools, Windows 11 Pro is strongly recommended because it includes the Group Policy Editor (<code>gpedit.msc</code>) and stable terminal services.
+            </div>
+          </details>
+
+          <details class="faq-item p-4 rounded-xl bg-slate-900/90 border border-slate-800 group cursor-pointer">
+            <summary class="flex justify-between items-center text-sm font-bold text-slate-200 list-none">
+              <span>Can Thin Clients smoothly play YouTube or 1080p video?</span>
+              <span class="arrow-icon transition-transform text-cyan-400">&darr;</span>
+            </summary>
+            <div class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800 pt-3">
+              Yes! RemoteFX and modern RDP 10 use H.264/AVC hardware video encoding. If your Windows 11 host has an integrated GPU or dedicated GPU, RDP offloads video decoding to the GPU, allowing 5–10 students to watch HD video simultaneously over a Gigabit LAN.
+            </div>
+          </details>
+
+          <details class="faq-item p-4 rounded-xl bg-slate-900/90 border border-slate-800 group cursor-pointer">
+            <summary class="flex justify-between items-center text-sm font-bold text-slate-200 list-none">
+              <span>How do I prevent students from seeing each other's files?</span>
+              <span class="arrow-icon transition-transform text-cyan-400">&darr;</span>
+            </summary>
+            <div class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800 pt-3">
+              Standard Windows NTFS security permissions automatically protect each user's profile folder (<code>C:\Users\Client01</code>). User 2 cannot access User 1's Desktop or Documents folders unless granted admin rights.
+            </div>
+          </details>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB: ARCHITECTURE & THEORY -->
+    <!-- ========================================================================= -->
+    <section id="tab-overview" class="tab-section hidden space-y-8">
+      <div class="glass-card p-6 sm:p-8 rounded-2xl border-slate-800">
+        <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">Network Architecture &amp; Theory</h2>
+        <p class="text-xs sm:text-sm text-slate-300">
+          In a Thin Client environment, all applications (Office, Python, Browsers) run on the central Windows 11 host CPU &amp; RAM. The Thin Client hardware (HP, Dell Wyse, Raspberry Pi) simply acts as a display terminal receiving video frames and sending keyboard/mouse inputs over Port 3389.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-900 bg-slate-950 py-8 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <img src="assets/favicon.svg" alt="NextSem Logo" class="w-5 h-5 rounded">
+        <span class="font-bold text-white">NextSem ThinClient Hub</span>
+        <span>&bull; Windows 11 Multi-Seat &amp; Terminal Services</span>
+      </div>
+      <div>
+        Built with high-efficiency automation &bull; Open Source for schools, labs &amp; offices
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Element -->
+  <div id="toast-notification"></div>
+
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
