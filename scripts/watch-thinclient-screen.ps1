@@ -3,7 +3,7 @@
   Lists active Thin Client RDP sessions on this Windows 11 host and opens live screen view (Shadowing) on the main PC.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File watch-thinclient-screen.ps1
-  powershell -ExecutionPolicy Bypass -File watch-thinclient-screen.ps1 -SessionId 2 -Control
+  powershell -ExecutionPolicy Bypass -File watch-thinclient-screen.ps1 -SessionId 3 -Control
 #>
 param(
     [int]$SessionId = 0,
@@ -12,31 +12,36 @@ param(
 
 $ErrorActionPreference = "Continue"
 
+# Auto-elevate to Administrator (required by Windows 11 for mstsc /shadow without Access Denied)
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) {
+    $argList = "-ExecutionPolicy Bypass -File `"$PSCommandPath`""
+    if ($SessionId -gt 0) { $argList += " -SessionId $SessionId" }
+    if ($Control) { $argList += " -Control" }
+    Start-Process powershell.exe -ArgumentList $argList -Verb RunAs
+    exit 0
+}
+
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  NextSem ThinClient -> Live Screen Monitor (RDP Shadow)" -ForegroundColor Cyan
+Write-Host "  NextSem ThinClient -> Live Screen Monitor (Admin)" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
-# 1. Ensure Shadow Policy allows viewing without student consent prompt (Shadow = 2: Full Control without consent; 4: View Only without consent)
-$regPath = "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services"
-try {
-    if (-not (Test-Path $regPath)) { New-Item -Path $regPath -Force | Out-Null }
-    $curr = (Get-ItemProperty -Path $regPath -Name "Shadow" -ErrorAction SilentlyContinue).Shadow
-    if ($curr -ne 2 -and $curr -ne 4) {
-        Set-ItemProperty -Path $regPath -Name "Shadow" -Value 2 -Type DWord -ErrorAction Stop
-        Write-Host "[OK] Enabled silent RDP Shadow policy (Shadow=2) for Teacher view." -ForegroundColor Green
-    } else {
-        Write-Host "[OK] RDP Shadow policy already enabled (Shadow=$curr)." -ForegroundColor Green
-    }
-} catch {
-    Write-Host "[INFO] Silent policy set karne ke liye 1 baar 'Run as Administrator' chalayein (varna student screen par Allow popup aayega)." -ForegroundColor Yellow
-}
+# 1. Enable Shadow policies + AllowRemoteRPC
+$regPolicy = "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services"
+$regTs = "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server"
+$regRdpTcp = "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp"
+
+if (-not (Test-Path $regPolicy)) { New-Item -Path $regPolicy -Force | Out-Null }
+Set-ItemProperty -Path $regPolicy -Name "Shadow" -Value 2 -Type DWord -Force
+if (Test-Path $regTs) { Set-ItemProperty -Path $regTs -Name "AllowRemoteRPC" -Value 1 -Type DWord -Force }
+if (Test-Path $regRdpTcp) { Set-ItemProperty -Path $regRdpTcp -Name "Shadow" -Value 2 -Type DWord -Force }
+Write-Host "[OK] RDP Shadow & AllowRemoteRPC enabled." -ForegroundColor Green
 
 # 2. Query active sessions
 Write-Host "`nActive Windows Sessions:" -ForegroundColor Yellow
 $raw = qwinsta 2>&1
 $raw | ForEach-Object { Write-Host "  $_" }
 
-# Parse active rdp-tcp sessions
 $rdpSessions = @()
 foreach ($line in $raw) {
     if ($line -match '^\s*(rdp-tcp#\d+)\s+(\S+)\s+(\d+)\s+Active') {
@@ -53,7 +58,7 @@ if ($SessionId -le 0) {
         if ($inputId -match '^\d+$') { $SessionId = [int]$inputId }
     } else {
         Write-Host "`n[WARN] Abhi koi active Thin Client RDP session connected nahi hai." -ForegroundColor Yellow
-        Write-Host "       Jab koi Thin Client login kare, tab ye script dubara chalayein." -ForegroundColor White
+        Read-Host "Press Enter to close"
         exit 0
     }
 }
@@ -63,4 +68,5 @@ if ($SessionId -gt 0) {
     if ($Control) { $argsList += " /control" }
     Write-Host "`n[OPEN] Launching live screen viewer: mstsc $argsList" -ForegroundColor Cyan
     Start-Process "mstsc.exe" -ArgumentList $argsList
+    Start-Sleep -Seconds 2
 }
