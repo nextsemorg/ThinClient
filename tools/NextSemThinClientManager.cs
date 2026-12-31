@@ -302,28 +302,15 @@ namespace NextSemThinClientManager
             var desc = new Label
             {
                 Dock = DockStyle.Top,
-                Height = 44,
-                ForeColor = Color.FromArgb(203, 213, 225),
-                Text = "Click 'Configure Host Now' to automatically apply all Windows 11 Thin Client & Shadowing fixes, then click 'Next >'."
-            };
-
-            btnRunFix = new Button
-            {
-                Text = fixCompleted ? "Re-Run Host Configuration" : "Configure Host Now (1-Click)",
-                Dock = DockStyle.Top,
                 Height = 36,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(16, 185, 129),
-                ForeColor = Color.FromArgb(7, 20, 31),
-                Font = new Font("Segoe UI", 10f, FontStyle.Bold)
+                ForeColor = Color.FromArgb(203, 213, 225),
+                Text = "Automatically configuring Windows 11 Host, Network, RDP & Shadowing..."
             };
-            btnRunFix.FlatAppearance.BorderSize = 0;
-            btnRunFix.Click += (s, e) => RunAutoFixAsync();
 
             fixProgress = new ProgressBar
             {
                 Dock = DockStyle.Top,
-                Height = 16,
+                Height = 18,
                 Minimum = 0,
                 Maximum = 100,
                 Value = fixCompleted ? 100 : 0
@@ -338,13 +325,17 @@ namespace NextSemThinClientManager
                 BackColor = Color.FromArgb(9, 13, 22),
                 ForeColor = Color.FromArgb(167, 243, 208),
                 Font = new Font("Consolas", 9f),
-                Text = fixCompleted ? "Host configuration already applied in this session." : "Ready. Click 'Configure Host Now' to start..."
+                Text = fixCompleted ? "[DONE] Host configuration already applied in this session." : "Starting automatic host configuration..."
             };
 
             contentPanel.Controls.Add(txtFixLog);
             contentPanel.Controls.Add(fixProgress);
-            contentPanel.Controls.Add(btnRunFix);
             contentPanel.Controls.Add(desc);
+
+            if (!fixCompleted)
+            {
+                BeginInvoke((Action)(() => RunAutoFixAsync()));
+            }
         }
 
         private async void RunAutoFixAsync()
@@ -355,7 +346,7 @@ namespace NextSemThinClientManager
                 return;
             }
 
-            btnRunFix.Enabled = false;
+            if (btnRunFix != null) btnRunFix.Enabled = false;
             btnNext.Enabled = false;
             txtFixLog.Clear();
 
@@ -404,24 +395,20 @@ namespace NextSemThinClientManager
 
             log("\r\n[DONE] Windows 11 Host is configured! Click 'Next >' to verify.", 100);
             fixCompleted = true;
-            btnRunFix.Enabled = true;
+            if (btnRunFix != null) btnRunFix.Enabled = true;
             btnNext.Enabled = true;
         }
 
         private void BuildStepVerify()
         {
-            btnReVerify = new Button
+            var verifyHeader = new Label
             {
-                Text = "Run Verification Check",
+                Text = "Automatic 6-Step Host & Thin Client Verification (192.168.10.10)",
                 Dock = DockStyle.Top,
-                Height = 34,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(56, 189, 248),
-                ForeColor = Color.FromArgb(7, 20, 31),
+                Height = 28,
+                ForeColor = Color.FromArgb(56, 189, 248),
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
             };
-            btnReVerify.FlatAppearance.BorderSize = 0;
-            btnReVerify.Click += (s, e) => RunVerificationAsync();
 
             txtVerifyLog = new TextBox
             {
@@ -435,13 +422,13 @@ namespace NextSemThinClientManager
             };
 
             contentPanel.Controls.Add(txtVerifyLog);
-            contentPanel.Controls.Add(btnReVerify);
+            contentPanel.Controls.Add(verifyHeader);
             RunVerificationAsync();
         }
 
         private async void RunVerificationAsync()
         {
-            btnReVerify.Enabled = false;
+            if (btnReVerify != null) btnReVerify.Enabled = false;
             txtVerifyLog.Text = "Running 6-step verification...\r\n";
             string result = await Task.Run(() =>
             {
@@ -468,7 +455,7 @@ namespace NextSemThinClientManager
                 return ps.Replace("\n", "\r\n") + "\r\n" + pingLine;
             });
             txtVerifyLog.Text = result;
-            btnReVerify.Enabled = true;
+            if (btnReVerify != null) btnReVerify.Enabled = true;
         }
 
         private void BuildStepConnectAndLive()
