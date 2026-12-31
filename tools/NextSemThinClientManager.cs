@@ -45,6 +45,7 @@ namespace NextSemThinClientManager
         public WizardForm(bool autoRunFix)
         {
             Text = "NextSem ThinClient Setup Wizard (v1.2)";
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             Size = new Size(680, 480);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -580,7 +581,7 @@ namespace NextSemThinClientManager
                     $sc = $ws.CreateShortcut($lnk)
                     $sc.TargetPath = '" + destEsc + @"'
                     $sc.WorkingDirectory = '" + dirEsc + @"'
-                    $sc.IconLocation = 'C:\Windows\System32\mstsc.exe,0'
+                    $sc.IconLocation = '" + destEsc + @",0'
                     $sc.Description = 'NextSem ThinClient Manager & Live Viewer'
                     $sc.Save()
                 }
@@ -590,7 +591,7 @@ namespace NextSemThinClientManager
                 Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.0'
                 Set-ItemProperty -Path $reg -Name 'Publisher' -Value 'NextSem Ecosystem'
                 Set-ItemProperty -Path $reg -Name 'InstallLocation' -Value '" + dirEsc + @"'
-                Set-ItemProperty -Path $reg -Name 'DisplayIcon' -Value 'C:\Windows\System32\mstsc.exe,0'
+                Set-ItemProperty -Path $reg -Name 'DisplayIcon' -Value ('" + destEsc + @",0')
                 Set-ItemProperty -Path $reg -Name 'UninstallString' -Value 'powershell.exe -NoProfile -Command Remove-Item -Recurse -Force'
             ");
         }
