@@ -43,6 +43,7 @@ namespace NextSemThinClientManager
         };
         private string detectedHostIp = "This PC's LAN IP";
         private string detectedRdpUsers = "Any authorized Windows user";
+        private string detectedActiveRdpUser = "";
 
         private Panel topHeader;
         private Label lblHeaderTitle;
@@ -694,14 +695,18 @@ namespace NextSemThinClientManager
 
                     string qwOut = RunExeCapture("qwinsta.exe", "");
                     var activeSessions = new List<string>();
+                    string firstActiveUser = "";
                     foreach (string line in qwOut.Split('\n'))
                     {
                         var m = Regex.Match(line, @"^\s*(rdp-tcp#\d+)\s+(\S+)\s+(\d+)\s+Active", RegexOptions.IgnoreCase);
                         if (m.Success)
                         {
-                            activeSessions.Add(m.Groups[2].Value + " (Session " + m.Groups[3].Value + ")");
+                            string u = m.Groups[2].Value;
+                            if (string.IsNullOrEmpty(firstActiveUser)) firstActiveUser = u;
+                            activeSessions.Add(u + " (Session " + m.Groups[3].Value + ")");
                         }
                     }
+                    detectedActiveRdpUser = firstActiveUser;
                     if (activeSessions.Count > 0)
                     {
                         verifyItems[3].State = StepItemState.Success;
@@ -747,13 +752,18 @@ namespace NextSemThinClientManager
                     "Click below anytime to view and control an active Thin Client's live screen on this Host PC without disconnecting it:"
             };
 
+            string liveTargetLabel = string.IsNullOrWhiteSpace(detectedActiveRdpUser)
+                ? "Active Thin Client"
+                : detectedActiveRdpUser;
+
             var btnLive = new Button
             {
-                Text = "Watch & Control Active Thin Client",
-                Width = 250,
+                Text = "Watch & Control " + liveTargetLabel + " Live",
+                Width = 260,
                 Height = 30,
                 Location = new Point(22, 178),
-                FlatStyle = FlatStyle.System
+                FlatStyle = FlatStyle.System,
+                UseMnemonic = false
             };
             btnLive.Click += (s, e) => LaunchWatchClientLive();
 
@@ -826,7 +836,7 @@ namespace NextSemThinClientManager
                 $reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NextSemThinClientManager'
                 New-Item -Path $reg -Force | Out-Null
                 Set-ItemProperty -Path $reg -Name 'DisplayName' -Value 'NextSem ThinClient Manager'
-                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.9'
+                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.10'
                 Set-ItemProperty -Path $reg -Name 'Publisher' -Value 'NextSem Ecosystem'
                 Set-ItemProperty -Path $reg -Name 'InstallLocation' -Value '" + dirEsc + @"'
                 Set-ItemProperty -Path $reg -Name 'DisplayIcon' -Value ('" + destEsc + @",0')
