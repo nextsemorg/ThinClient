@@ -773,6 +773,17 @@ namespace NextSemThinClientManager
 
         private void LaunchWatchClientLive()
         {
+            string rdpPath = Path.Combine(Path.GetTempPath(), "nextsem-live-view.rdp");
+            File.WriteAllText(rdpPath,
+                "screen mode id:i:1\r\n" +
+                "use multimon:i:0\r\n" +
+                "desktopwidth:i:1280\r\n" +
+                "desktopheight:i:720\r\n" +
+                "smart sizing:i:1\r\n" +
+                "dynamic resolution:i:1\r\n" +
+                "full address:s:127.0.0.2\r\n"
+            );
+
             string qw = RunExeCapture("qwinsta.exe", "");
             int sessionId = 0;
             string currentUser = Environment.UserName;
@@ -793,7 +804,7 @@ namespace NextSemThinClientManager
             }
             if (sessionId > 0)
             {
-                Process.Start("mstsc.exe", "/shadow:" + sessionId + " /noConsentPrompt /control");
+                Process.Start("mstsc.exe", "\"" + rdpPath + "\" /shadow:" + sessionId + " /noConsentPrompt /control");
             }
             else
             {
@@ -836,7 +847,7 @@ namespace NextSemThinClientManager
                 $reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NextSemThinClientManager'
                 New-Item -Path $reg -Force | Out-Null
                 Set-ItemProperty -Path $reg -Name 'DisplayName' -Value 'NextSem ThinClient Manager'
-                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.10'
+                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.11'
                 Set-ItemProperty -Path $reg -Name 'Publisher' -Value 'NextSem Ecosystem'
                 Set-ItemProperty -Path $reg -Name 'InstallLocation' -Value '" + dirEsc + @"'
                 Set-ItemProperty -Path $reg -Name 'DisplayIcon' -Value ('" + destEsc + @",0')
