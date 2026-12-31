@@ -68,8 +68,13 @@ namespace NextSemThinClientManager
         // Step 5 controls
         private CheckBox chkLaunchLiveOnFinish;
         private CheckBox chkInstallShortcuts;
+        private CheckBox chkKeepInTray;
 
-        public WizardForm(bool autoRunFix)
+        // System Tray
+        private NotifyIcon trayIcon;
+        private bool allowExit = false;
+
+        public WizardForm(bool autoRunFix, bool startInTray = false)
         {
             Text = "NextSem ThinClient Setup";
             ClientSize = new Size(640, 460);
@@ -186,7 +191,11 @@ namespace NextSemThinClientManager
                 Location = new Point(536, 13),
                 FlatStyle = FlatStyle.System
             };
-            btnCancel.Click += (s, e) => Close();
+            btnCancel.Click += (s, e) =>
+            {
+                allowExit = true;
+                Close();
+            };
 
             footer.Controls.Add(btnBack);
             footer.Controls.Add(btnNext);
@@ -204,7 +213,28 @@ namespace NextSemThinClientManager
             Controls.Add(topHeader);
             Controls.Add(footer);
 
-            if (autoRunFix)
+            InitializeTrayIcon();
+            FormClosing += (s, e) =>
+            {
+                if (!allowExit && e.CloseReason == CloseReason.UserClosing && (chkKeepInTray == null || chkKeepInTray.Checked))
+                {
+                    e.Cancel = true;
+                    HideToTray(true);
+                    return;
+                }
+                if (trayIcon != null)
+                {
+                    trayIcon.Visible = false;
+                    trayIcon.Dispose();
+                }
+            };
+
+            if (startInTray)
+            {
+                ShowStep(0);
+                Shown += (s, e) => HideToTray(false);
+            }
+            else if (autoRunFix)
             {
                 ShowStep(1);
                 Shown += (s, e) => RunAutoFixAsync();
@@ -212,6 +242,70 @@ namespace NextSemThinClientManager
             else
             {
                 ShowStep(0);
+            }
+        }
+
+        private void InitializeTrayIcon()
+        {
+            var menu = new ContextMenuStrip();
+            var itemLive = new ToolStripMenuItem("Watch & Control Thin Client Live");
+            itemLive.Font = new Font(itemLive.Font, FontStyle.Bold);
+            itemLive.Click += (s, e) => LaunchWatchClientLive();
+
+            var itemOpen = new ToolStripMenuItem("Open Setup Wizard");
+            itemOpen.Click += (s, e) =>
+            {
+                Show();
+                WindowState = FormWindowState.Normal;
+                ShowInTaskbar = true;
+                Activate();
+            };
+
+            var itemExit = new ToolStripMenuItem("Exit");
+            itemExit.Click += (s, e) =>
+            {
+                allowExit = true;
+                if (trayIcon != null)
+                {
+                    trayIcon.Visible = false;
+                    trayIcon.Dispose();
+                }
+                Application.Exit();
+            };
+
+            menu.Items.Add(itemLive);
+            menu.Items.Add(itemOpen);
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(itemExit);
+
+            trayIcon = new NotifyIcon
+            {
+                Icon = this.Icon ?? SystemIcons.Application,
+                Text = "NextSem ThinClient Manager — Click for Live Screen",
+                ContextMenuStrip = menu,
+                Visible = true
+            };
+            trayIcon.MouseClick += (s, e) =>
+            {
+                if (e.Button == MouseButtons.Left)
+                {
+                    LaunchWatchClientLive();
+                }
+            };
+        }
+
+        private void HideToTray(bool showBalloon)
+        {
+            Hide();
+            ShowInTaskbar = false;
+            if (showBalloon && trayIcon != null)
+            {
+                trayIcon.ShowBalloonTip(
+                    3000,
+                    "NextSem ThinClient Manager",
+                    "Running in System Tray — click this icon anytime to view your Thin Client's remote screen.",
+                    ToolTipIcon.Info
+                );
             }
         }
 
@@ -446,7 +540,15 @@ namespace NextSemThinClientManager
                 {
                     LaunchWatchClientLive();
                 }
-                Close();
+                if (chkKeepInTray != null && chkKeepInTray.Checked)
+                {
+                    HideToTray(true);
+                }
+                else
+                {
+                    allowExit = true;
+                    Close();
+                }
             }
         }
 
@@ -847,7 +949,7 @@ namespace NextSemThinClientManager
                 $reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NextSemThinClientManager'
                 New-Item -Path $reg -Force | Out-Null
                 Set-ItemProperty -Path $reg -Name 'DisplayName' -Value 'NextSem ThinClient Manager'
-                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.11'
+                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.12'
                 Set-ItemProperty -Path $reg -Name 'Publisher' -Value 'NextSem Ecosystem'
                 Set-ItemProperty -Path $reg -Name 'InstallLocation' -Value '" + dirEsc + @"'
                 Set-ItemProperty -Path $reg -Name 'DisplayIcon' -Value ('" + destEsc + @",0')
@@ -900,6 +1002,17 @@ namespace NextSemThinClientManager
                 UseMnemonic = false
             };
 
+            chkKeepInTray = new CheckBox
+            {
+                Dock = DockStyle.Top,
+                Height = 28,
+                Checked = true,
+                ForeColor = Color.FromArgb(30, 41, 59),
+                Text = "Keep in System Tray (1-click icon for Thin Client screen)",
+                UseMnemonic = false
+            };
+
+            contentPanel.Controls.Add(chkKeepInTray);
             contentPanel.Controls.Add(chkLaunchLiveOnFinish);
             contentPanel.Controls.Add(chkInstallShortcuts);
             contentPanel.Controls.Add(body);
@@ -941,7 +1054,8 @@ namespace NextSemThinClientManager
                 return;
             }
             bool autoFix = args.Length > 0 && args[0] == "--autofix";
-            Application.Run(new WizardForm(autoFix));
+            bool startTray = args.Length > 0 && args[0] == "--tray";
+            Application.Run(new WizardForm(autoFix, startTray));
         }
     }
 }
