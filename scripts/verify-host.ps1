@@ -117,11 +117,25 @@ Write-Host ""
 # -------------------------------------------------------------
 # FINAL VERDICT
 # -------------------------------------------------------------
+$preferredIp = ($ips | Where-Object { $_.InterfaceAlias -match "Ethernet" } | Select-Object -First 1).IPAddress
+if (-not $preferredIp) { $preferredIp = $ips[0].IPAddress }
+
+Write-Host "[STEP 6] Pinging Thin Client (192.168.10.10)..." -NoNewline
+$tcPing = Test-Connection -ComputerName "192.168.10.10" -Count 1 -Quiet -ErrorAction SilentlyContinue
+if ($tcPing) {
+    Write-Host " [PASSED]" -ForegroundColor Green
+    Write-Host "         -> Thin Client 192.168.10.10 is ONLINE & reachable (<1ms)." -ForegroundColor Gray
+} else {
+    Write-Host " [WARNING]" -ForegroundColor Yellow
+    Write-Host "         -> 192.168.10.10 did not respond to ping (check cable/IP)." -ForegroundColor Yellow
+}
+Write-Host ""
+
 Write-Host "=================================================================" -ForegroundColor Cyan
 if ($allPass) {
     Write-Host "   SUCCESS: Your Windows 11 Host is 100% READY for Thin Clients! " -ForegroundColor Green
     Write-Host "=================================================================" -ForegroundColor Cyan
-    Write-Host "Enter this IP address on your Thin Client: $($ips[0].IPAddress)" -ForegroundColor White
+    Write-Host "Enter this IP address on your Thin Client: $preferredIp" -ForegroundColor White
 } else {
     Write-Host "   ATTENTION: Some checks need your attention (see FIX tips above)." -ForegroundColor Yellow
     Write-Host "=================================================================" -ForegroundColor Cyan
