@@ -13,17 +13,28 @@ namespace NextSemThinClientManager
     public class WizardForm : Form
     {
         private int currentStep = 0;
-        private readonly string[] stepTitles = new string[]
+        private readonly string[] pageTitles = new string[]
         {
-            "Step 1 of 5: Welcome & Thin Client Architecture",
-            "Step 2 of 5: Configure Windows 11 Host & Multi-Session",
-            "Step 3 of 5: Verify Host & Ping Thin Client (192.168.10.10)",
-            "Step 4 of 5: Connect & Watch Client01 Live Simultaneously",
-            "Step 5 of 5: Setup Complete"
+            "Welcome to NextSem ThinClient Setup",
+            "Configuring Windows 11 Host",
+            "Verifying Host & Thin Client",
+            "Live Screen & Shortcuts",
+            "Completing NextSem ThinClient Setup"
+        };
+        private readonly string[] pageSubtitles = new string[]
+        {
+            "Multi-Seat Remote Desktop & Live Screen Manager",
+            "Applying network, Remote Desktop, and shadowing settings...",
+            "Checking services, firewall, accounts, and 192.168.10.10...",
+            "Connect Thin Client (192.168.10.10) or open live screen on this PC.",
+            "Setup has finished configuring your Windows 11 Host."
         };
 
+        private Panel topHeader;
         private Label lblHeaderTitle;
         private Label lblHeaderSub;
+        private PictureBox picHeaderIcon;
+        private Panel leftBanner;
         private Panel contentPanel;
         private Button btnBack;
         private Button btnNext;
@@ -32,116 +43,170 @@ namespace NextSemThinClientManager
         // Step 2 controls
         private ProgressBar fixProgress;
         private TextBox txtFixLog;
-        private Button btnRunFix;
         private bool fixCompleted = false;
 
         // Step 3 controls
         private TextBox txtVerifyLog;
-        private Button btnReVerify;
 
         // Step 5 controls
         private CheckBox chkLaunchLiveOnFinish;
+        private CheckBox chkInstallShortcuts;
 
         public WizardForm(bool autoRunFix)
         {
-            Text = "NextSem ThinClient Setup Wizard (v1.2)";
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-            Size = new Size(680, 480);
+            Text = "NextSem ThinClient Setup";
+            ClientSize = new Size(560, 400);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
-            BackColor = Color.FromArgb(15, 23, 42);
-            ForeColor = Color.White;
-            Font = new Font("Segoe UI", 9.5f);
+            BackColor = Color.White;
+            ForeColor = Color.FromArgb(30, 30, 30);
+            Font = new Font("Segoe UI", 9f);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
-            // Top Banner
-            var header = new Panel
+            // Inner-page Native White Header Banner (like VLC / NSIS / MSI)
+            topHeader = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 76,
-                BackColor = Color.FromArgb(30, 27, 75),
-                Padding = new Padding(20, 14, 20, 10)
+                Height = 64,
+                BackColor = Color.White,
+                Padding = new Padding(18, 12, 16, 8)
             };
+            topHeader.Paint += (s, e) =>
+            {
+                using (var pen = new Pen(Color.FromArgb(217, 217, 217)))
+                    e.Graphics.DrawLine(pen, 0, topHeader.Height - 1, topHeader.Width, topHeader.Height - 1);
+            };
+
+            picHeaderIcon = new PictureBox
+            {
+                Dock = DockStyle.Right,
+                Width = 44,
+                SizeMode = PictureBoxSizeMode.Zoom
+            };
+            try
+            {
+                var ico = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                if (ico != null) picHeaderIcon.Image = ico.ToBitmap();
+            }
+            catch { }
+
             lblHeaderTitle = new Label
             {
                 Dock = DockStyle.Top,
-                Height = 28,
-                Font = new Font("Segoe UI", 13f, FontStyle.Bold),
-                ForeColor = Color.White,
-                Text = stepTitles[0]
+                Height = 22,
+                Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(15, 23, 42),
+                UseMnemonic = false
             };
             lblHeaderSub = new Label
             {
                 Dock = DockStyle.Fill,
-                Font = new Font("Segoe UI", 9f),
-                ForeColor = Color.FromArgb(186, 200, 224),
-                Text = "Windows 11 Host (192.168.10.1)  <-->  Thin Client (192.168.10.10)"
+                Font = new Font("Segoe UI", 8.75f),
+                ForeColor = Color.FromArgb(90, 98, 110),
+                UseMnemonic = false
             };
-            header.Controls.Add(lblHeaderSub);
-            header.Controls.Add(lblHeaderTitle);
+            topHeader.Controls.Add(lblHeaderSub);
+            topHeader.Controls.Add(lblHeaderTitle);
+            topHeader.Controls.Add(picHeaderIcon);
 
-            // Bottom Navigation Bar
+            // Welcome / Finish Left Sidebar (classic Windows Installer look)
+            leftBanner = new Panel
+            {
+                Dock = DockStyle.Left,
+                Width = 165,
+                BackColor = Color.FromArgb(24, 34, 62)
+            };
+            var sideIcon = new PictureBox
+            {
+                Size = new Size(72, 72),
+                Location = new Point(46, 38),
+                SizeMode = PictureBoxSizeMode.Zoom
+            };
+            if (picHeaderIcon.Image != null) sideIcon.Image = picHeaderIcon.Image;
+            var sideTitle = new Label
+            {
+                Location = new Point(14, 128),
+                Size = new Size(137, 48),
+                Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
+                ForeColor = Color.White,
+                TextAlign = ContentAlignment.TopCenter,
+                Text = "NextSem\r\nThinClient",
+                UseMnemonic = false
+            };
+            var sideVer = new Label
+            {
+                Location = new Point(14, 182),
+                Size = new Size(137, 24),
+                Font = new Font("Segoe UI", 8.25f),
+                ForeColor = Color.FromArgb(165, 180, 210),
+                TextAlign = ContentAlignment.TopCenter,
+                Text = "Version 1.2",
+                UseMnemonic = false
+            };
+            leftBanner.Controls.Add(sideVer);
+            leftBanner.Controls.Add(sideTitle);
+            leftBanner.Controls.Add(sideIcon);
+
+            // Bottom Native Footer Bar (#F0F0F0 with 1px top divider)
             var footer = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 58,
-                BackColor = Color.FromArgb(17, 24, 39),
-                Padding = new Padding(16, 12, 16, 12)
+                Height = 52,
+                BackColor = Color.FromArgb(240, 240, 240)
             };
-
-            btnCancel = new Button
+            footer.Paint += (s, e) =>
             {
-                Text = "Cancel",
-                Width = 90,
-                Height = 32,
-                Location = new Point(18, 13),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(30, 41, 59),
-                ForeColor = Color.LightGray
+                using (var pen = new Pen(Color.FromArgb(217, 217, 217)))
+                    e.Graphics.DrawLine(pen, 0, 0, footer.Width, 0);
             };
-            btnCancel.FlatAppearance.BorderColor = Color.FromArgb(71, 85, 105);
-            btnCancel.Click += (s, e) => Close();
 
             btnBack = new Button
             {
                 Text = "< Back",
-                Width = 95,
-                Height = 32,
-                Location = new Point(445, 13),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(30, 41, 59),
-                ForeColor = Color.White
+                Width = 84,
+                Height = 26,
+                Location = new Point(282, 13),
+                FlatStyle = FlatStyle.System
             };
-            btnBack.FlatAppearance.BorderColor = Color.FromArgb(71, 85, 105);
             btnBack.Click += (s, e) => { if (currentStep > 0) ShowStep(currentStep - 1); };
 
             btnNext = new Button
             {
                 Text = "Next >",
-                Width = 105,
-                Height = 32,
-                Location = new Point(550, 13),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(79, 70, 229),
-                ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
+                Width = 84,
+                Height = 26,
+                Location = new Point(372, 13),
+                FlatStyle = FlatStyle.System
             };
-            btnNext.FlatAppearance.BorderSize = 0;
             btnNext.Click += OnNextClicked;
+            AcceptButton = btnNext;
 
-            footer.Controls.Add(btnCancel);
+            btnCancel = new Button
+            {
+                Text = "Cancel",
+                Width = 84,
+                Height = 26,
+                Location = new Point(464, 13),
+                FlatStyle = FlatStyle.System
+            };
+            btnCancel.Click += (s, e) => Close();
+
             footer.Controls.Add(btnBack);
             footer.Controls.Add(btnNext);
+            footer.Controls.Add(btnCancel);
 
             contentPanel = new Panel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(22, 16, 22, 12)
+                BackColor = Color.White,
+                Padding = new Padding(22, 18, 22, 14)
             };
 
             Controls.Add(contentPanel);
+            Controls.Add(leftBanner);
+            Controls.Add(topHeader);
             Controls.Add(footer);
-            Controls.Add(header);
 
             if (autoRunFix)
             {
@@ -177,7 +242,7 @@ namespace NextSemThinClientManager
             {
                 MessageBox.Show(
                     "Administrator permission is required to configure Windows 11 Host settings.",
-                    "NextSem ThinClient",
+                    "NextSem ThinClient Setup",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning
                 );
@@ -234,10 +299,16 @@ namespace NextSemThinClientManager
         private void ShowStep(int step)
         {
             currentStep = step;
-            lblHeaderTitle.Text = stepTitles[step];
+            bool isEdgePage = (step == 0 || step == 4);
+            leftBanner.Visible = isEdgePage;
+            topHeader.Visible = !isEdgePage;
+
+            lblHeaderTitle.Text = pageTitles[step];
+            lblHeaderSub.Text = pageSubtitles[step];
             contentPanel.Controls.Clear();
+
             btnBack.Enabled = step > 0;
-            btnCancel.Visible = step < 4;
+            btnCancel.Enabled = step < 4;
             btnNext.Text = step == 4 ? "Finish" : "Next >";
 
             if (step == 0) BuildStepWelcome();
@@ -255,6 +326,10 @@ namespace NextSemThinClientManager
             }
             else
             {
+                if (chkInstallShortcuts != null && chkInstallShortcuts.Checked)
+                {
+                    InstallAsApp();
+                }
                 if (chkLaunchLiveOnFinish != null && chkLaunchLiveOnFinish.Checked)
                 {
                     LaunchWatchClientLive();
@@ -265,36 +340,35 @@ namespace NextSemThinClientManager
 
         private void BuildStepWelcome()
         {
-            var info = new Label
+            var title = new Label
             {
                 Dock = DockStyle.Top,
-                Height = 140,
-                Font = new Font("Segoe UI", 10f),
-                ForeColor = Color.FromArgb(226, 232, 240),
+                Height = 52,
+                Font = new Font("Segoe UI", 14f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(15, 23, 42),
+                Text = "Welcome to the NextSem ThinClient\r\nSetup Wizard",
+                UseMnemonic = false
+            };
+
+            var body = new Label
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(0, 12, 0, 0),
+                Font = new Font("Segoe UI", 9.25f),
+                ForeColor = Color.FromArgb(51, 65, 85),
+                UseMnemonic = false,
                 Text =
-                    "Welcome to the NextSem ThinClient Setup Wizard.\r\n\r\n" +
-                    "This guided installer will configure your Windows 11 PC as a Multi-Seat Host and verify connectivity with your Thin Client:\r\n" +
-                    "  • Fix WiFi (DHCP) vs Ethernet (192.168.10.1 Private) IP routing\r\n" +
-                    "  • Enable Remote Desktop (Port 3389), Firewall & Disable NLA lock\r\n" +
-                    "  • Enable Simultaneous Screen Shadowing (Host + Thin Client together)\r\n" +
-                    "  • Authorize Client01 & cisco accounts"
+                    "This wizard will automatically prepare your Windows 11 PC as a Thin Client Host and verify your LAN connection.\r\n\r\n" +
+                    "What will be configured:\r\n" +
+                    "  • WiFi (DHCP) and Ethernet (192.168.10.1 Private)\r\n" +
+                    "  • Remote Desktop (Port 3389), Firewall, and NLA compatibility\r\n" +
+                    "  • Simultaneous live screen shadowing (Host + Thin Client)\r\n" +
+                    "  • Client01 & cisco account permissions\r\n\r\n" +
+                    "Click Next to continue."
             };
 
-            var statusBox = new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 72,
-                Padding = new Padding(12),
-                BackColor = Color.FromArgb(30, 41, 59),
-                ForeColor = IsAdministrator() ? Color.LightGreen : Color.Khaki,
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                Text = IsAdministrator()
-                    ? "Administrator Privileges: GRANTED\r\nClick 'Next >' to begin Host configuration."
-                    : "Administrator Privileges: Not yet elevated\r\nStep 2 will prompt for Admin permission when you click 'Configure Host Now'."
-            };
-
-            contentPanel.Controls.Add(statusBox);
-            contentPanel.Controls.Add(info);
+            contentPanel.Controls.Add(body);
+            contentPanel.Controls.Add(title);
         }
 
         private void BuildStepConfigure()
@@ -302,19 +376,22 @@ namespace NextSemThinClientManager
             var desc = new Label
             {
                 Dock = DockStyle.Top,
-                Height = 36,
-                ForeColor = Color.FromArgb(203, 213, 225),
-                Text = "Automatically configuring Windows 11 Host, Network, RDP & Shadowing..."
+                Height = 28,
+                ForeColor = Color.FromArgb(51, 65, 85),
+                UseMnemonic = false,
+                Text = "Please wait while Setup configures Windows 11 Host settings..."
             };
 
             fixProgress = new ProgressBar
             {
                 Dock = DockStyle.Top,
-                Height = 18,
+                Height = 20,
                 Minimum = 0,
                 Maximum = 100,
                 Value = fixCompleted ? 100 : 0
             };
+
+            var spacer = new Panel { Dock = DockStyle.Top, Height = 10 };
 
             txtFixLog = new TextBox
             {
@@ -322,13 +399,15 @@ namespace NextSemThinClientManager
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
-                BackColor = Color.FromArgb(9, 13, 22),
-                ForeColor = Color.FromArgb(167, 243, 208),
-                Font = new Font("Consolas", 9f),
-                Text = fixCompleted ? "[DONE] Host configuration already applied in this session." : "Starting automatic host configuration..."
+                BackColor = Color.FromArgb(248, 250, 252),
+                ForeColor = Color.FromArgb(30, 41, 59),
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Consolas", 8.75f),
+                Text = fixCompleted ? "Host configuration completed.\r\nClick Next to continue." : "Initializing..."
             };
 
             contentPanel.Controls.Add(txtFixLog);
+            contentPanel.Controls.Add(spacer);
             contentPanel.Controls.Add(fixProgress);
             contentPanel.Controls.Add(desc);
 
@@ -346,8 +425,8 @@ namespace NextSemThinClientManager
                 return;
             }
 
-            if (btnRunFix != null) btnRunFix.Enabled = false;
             btnNext.Enabled = false;
+            btnBack.Enabled = false;
             txtFixLog.Clear();
 
             Action<string, int> log = (msg, pct) =>
@@ -356,13 +435,13 @@ namespace NextSemThinClientManager
                 fixProgress.Value = pct;
             };
 
-            log("[1/4] Setting WiFi to DHCP & Ethernet to Private...", 20);
+            log("Configuring network adapters (WiFi DHCP + Ethernet Private)...", 25);
             await Task.Run(() => RunPowerShellCapture(@"
                 Get-NetAdapter | Where-Object { $_.Name -match 'Wi-?Fi' -and $_.Status -eq 'Up' } | ForEach-Object { Set-NetIPInterface -InterfaceAlias $_.Name -Dhcp Enabled -ErrorAction SilentlyContinue }
                 Get-NetAdapter | Where-Object { $_.Name -match 'Ethernet' -and $_.Status -eq 'Up' } | ForEach-Object { Set-NetConnectionProfile -InterfaceAlias $_.Name -NetworkCategory Private -ErrorAction SilentlyContinue }
             "));
 
-            log("[2/4] Enabling RDP (Port 3389), Firewall & Disabling NLA...", 50);
+            log("Enabling Remote Desktop (Port 3389), Firewall & disabling NLA...", 55);
             await Task.Run(() => RunPowerShellCapture(@"
                 Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name 'fDenyTSConnections' -Value 0 -Force
                 Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name 'fSingleSessionPerUser' -Value 0 -Force
@@ -372,7 +451,7 @@ namespace NextSemThinClientManager
                 Enable-NetFirewallRule -DisplayGroup 'Remote Desktop' -ErrorAction SilentlyContinue
             "));
 
-            log("[3/4] Enabling Simultaneous Screen Shadowing (Shadow=2)...", 75);
+            log("Enabling simultaneous screen shadowing (Shadow=2)...", 80);
             await Task.Run(() => RunPowerShellCapture(@"
                 $p = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'
                 if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }
@@ -381,33 +460,31 @@ namespace NextSemThinClientManager
                 Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name 'Shadow' -Value 2 -Type DWord -Force
             "));
 
-            log("[4/4] Authorizing Client01 & cisco in Remote Desktop Users...", 95);
-            string userOut = await Task.Run(() => RunPowerShellCapture(@"
+            log("Authorizing Client01 & cisco in Remote Desktop Users...", 95);
+            await Task.Run(() => RunPowerShellCapture(@"
                 foreach ($u in @('Client01', 'cisco')) {
                     if (Get-LocalUser -Name $u -ErrorAction SilentlyContinue) {
                         Add-LocalGroupMember -Group 'Remote Desktop Users' -Member $u -ErrorAction SilentlyContinue
-                        Write-Output ('Authorized: ' + $u)
                     }
                 }
             "));
-            if (!string.IsNullOrWhiteSpace(userOut)) log("      " + userOut.Replace("\n", "\r\n      "), 100);
-            else fixProgress.Value = 100;
 
-            log("\r\n[DONE] Windows 11 Host is configured! Click 'Next >' to verify.", 100);
+            log("Completed successfully. Click Next to verify connectivity.", 100);
             fixCompleted = true;
-            if (btnRunFix != null) btnRunFix.Enabled = true;
             btnNext.Enabled = true;
+            btnBack.Enabled = true;
         }
 
         private void BuildStepVerify()
         {
             var verifyHeader = new Label
             {
-                Text = "Automatic 6-Step Host & Thin Client Verification (192.168.10.10)",
+                Text = "Verification Summary:",
                 Dock = DockStyle.Top,
-                Height = 28,
-                ForeColor = Color.FromArgb(56, 189, 248),
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
+                Height = 24,
+                ForeColor = Color.FromArgb(30, 41, 59),
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                UseMnemonic = false
             };
 
             txtVerifyLog = new TextBox
@@ -416,9 +493,10 @@ namespace NextSemThinClientManager
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
-                BackColor = Color.FromArgb(9, 13, 22),
-                ForeColor = Color.FromArgb(224, 242, 254),
-                Font = new Font("Consolas", 9f)
+                BackColor = Color.FromArgb(248, 250, 252),
+                ForeColor = Color.FromArgb(30, 41, 59),
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Consolas", 8.75f)
             };
 
             contentPanel.Controls.Add(txtVerifyLog);
@@ -428,34 +506,32 @@ namespace NextSemThinClientManager
 
         private async void RunVerificationAsync()
         {
-            if (btnReVerify != null) btnReVerify.Enabled = false;
-            txtVerifyLog.Text = "Running 6-step verification...\r\n";
+            txtVerifyLog.Text = "Checking host configuration and Thin Client...\r\n";
             string result = await Task.Run(() =>
             {
                 string ps = RunPowerShellCapture(@"
                     $ips = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|vEthernet|Virtual' -and $_.IPAddress -notmatch '^127\.|^169\.254\.' }
-                    Write-Output '[1] Network Interfaces:'
-                    $ips | ForEach-Object { Write-Output ('    -> ' + $_.InterfaceAlias + ': ' + $_.IPAddress) }
+                    Write-Output '[1] Active Network Interfaces:'
+                    $ips | ForEach-Object { Write-Output ('    ' + $_.InterfaceAlias + ': ' + $_.IPAddress) }
                     $ts = Get-Service TermService -ErrorAction SilentlyContinue
-                    Write-Output ('[2] TermService: ' + $ts.Status + ' (' + $ts.StartType + ')')
+                    Write-Output ('[2] Remote Desktop Service: ' + $ts.Status + ' (' + $ts.StartType + ')')
                     $p3389 = Get-NetTCPConnection -LocalPort 3389 -State Listen -ErrorAction SilentlyContinue
                     Write-Output ('[3] Port 3389 Listening: ' + [bool]$p3389)
                     $rdp = Get-LocalGroupMember 'Remote Desktop Users' -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }
-                    Write-Output ('[4] Remote Desktop Users: ' + ($rdp -join ', '))
+                    Write-Output ('[4] Authorized Accounts: ' + ($rdp -join ', '))
                 ");
                 string pingLine = "[5] Thin Client (192.168.10.10): ";
                 try
                 {
                     var reply = new Ping().Send("192.168.10.10", 1200);
                     pingLine += (reply != null && reply.Status == IPStatus.Success)
-                        ? "ONLINE (" + reply.RoundtripTime + "ms)"
-                        : "Not reachable (check cable/power)";
+                        ? "ONLINE (" + reply.RoundtripTime + " ms)"
+                        : "Not reachable (check LAN cable or power)";
                 }
                 catch { pingLine += "Not reachable"; }
                 return ps.Replace("\n", "\r\n") + "\r\n" + pingLine;
             });
             txtVerifyLog.Text = result;
-            if (btnReVerify != null) btnReVerify.Enabled = true;
         }
 
         private void BuildStepConnectAndLive()
@@ -463,55 +539,28 @@ namespace NextSemThinClientManager
             var guide = new Label
             {
                 Dock = DockStyle.Top,
-                Height = 140,
-                Font = new Font("Segoe UI", 9.5f),
-                ForeColor = Color.FromArgb(226, 232, 240),
+                Height = 148,
+                Font = new Font("Segoe UI", 9.25f),
+                ForeColor = Color.FromArgb(51, 65, 85),
+                UseMnemonic = false,
                 Text =
-                    "On your Thin Client device (192.168.10.10), enter these details:\r\n" +
-                    "  • Server / Host IP : 192.168.10.1\r\n" +
-                    "  • Username         : Client01  (or cisco)\r\n\r\n" +
-                    "Once Client01 is connected on the Thin Client, you can open its live screen simultaneously on this Host PC without disconnecting the Thin Client:"
+                    "Thin Client Connection Settings (on 192.168.10.10):\r\n" +
+                    "  • Host / Server IP : 192.168.10.1\r\n" +
+                    "  • Username         : Client01 (or cisco)\r\n\r\n" +
+                    "Simultaneous Live View:\r\n" +
+                    "When Client01 is connected on the Thin Client, click below to watch and control the exact same session live on this Host PC:"
             };
 
             var btnLive = new Button
             {
-                Text = "Watch & Control Client01 Live Simultaneously",
-                Dock = DockStyle.Top,
-                Height = 40,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(124, 58, 237),
-                ForeColor = Color.White,
-                Font = new Font("Segoe UI", 10f, FontStyle.Bold)
+                Text = "Watch & Control Client01 Live",
+                Width = 220,
+                Height = 30,
+                Location = new Point(22, 174),
+                FlatStyle = FlatStyle.System
             };
-            btnLive.FlatAppearance.BorderSize = 0;
             btnLive.Click += (s, e) => LaunchWatchClientLive();
 
-            var spacer = new Panel { Dock = DockStyle.Top, Height = 10 };
-
-            var btnShortcut = new Button
-            {
-                Text = "Install as App (Start Menu + Desktop + Apps List)",
-                Dock = DockStyle.Top,
-                Height = 36,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(30, 41, 59),
-                ForeColor = Color.FromArgb(125, 211, 252),
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
-            };
-            btnShortcut.FlatAppearance.BorderColor = Color.FromArgb(56, 189, 248);
-            btnShortcut.Click += (s, e) =>
-            {
-                InstallAsApp();
-                MessageBox.Show(
-                    "Installed to LocalAppData + Start Menu + Desktop + Windows Apps List!\nYou can now search 'NextSem ThinClient Manager' from Windows Start Menu anytime.",
-                    "NextSem ThinClient Manager",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
-            };
-
-            contentPanel.Controls.Add(btnShortcut);
-            contentPanel.Controls.Add(spacer);
             contentPanel.Controls.Add(btnLive);
             contentPanel.Controls.Add(guide);
         }
@@ -575,7 +624,7 @@ namespace NextSemThinClientManager
                 $reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NextSemThinClientManager'
                 New-Item -Path $reg -Force | Out-Null
                 Set-ItemProperty -Path $reg -Name 'DisplayName' -Value 'NextSem ThinClient Manager'
-                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.0'
+                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.4'
                 Set-ItemProperty -Path $reg -Name 'Publisher' -Value 'NextSem Ecosystem'
                 Set-ItemProperty -Path $reg -Name 'InstallLocation' -Value '" + dirEsc + @"'
                 Set-ItemProperty -Path $reg -Name 'DisplayIcon' -Value ('" + destEsc + @",0')
@@ -585,32 +634,53 @@ namespace NextSemThinClientManager
 
         private void BuildStepFinish()
         {
-            var done = new Label
+            var title = new Label
             {
                 Dock = DockStyle.Top,
-                Height = 140,
-                Font = new Font("Segoe UI", 10.5f),
-                ForeColor = Color.FromArgb(167, 243, 208),
+                Height = 50,
+                Font = new Font("Segoe UI", 13.5f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(15, 23, 42),
+                Text = "Completing the NextSem ThinClient\r\nSetup Wizard",
+                UseMnemonic = false
+            };
+
+            var body = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 100,
+                Padding = new Padding(0, 10, 0, 0),
+                Font = new Font("Segoe UI", 9.25f),
+                ForeColor = Color.FromArgb(51, 65, 85),
+                UseMnemonic = false,
                 Text =
-                    "NextSem ThinClient Wizard is complete!\r\n\r\n" +
-                    "  • Host Ethernet IP: 192.168.10.1\r\n" +
-                    "  • Thin Client IP  : 192.168.10.10\r\n" +
-                    "  • Accounts Ready  : Client01, cisco\r\n" +
-                    "  • Simultaneous Live View: Enabled"
+                    "Your Windows 11 Host (192.168.10.1) is ready for Thin Client connections (192.168.10.10).\r\n\r\n" +
+                    "Click Finish to close Setup."
+            };
+
+            chkInstallShortcuts = new CheckBox
+            {
+                Dock = DockStyle.Top,
+                Height = 28,
+                Checked = true,
+                ForeColor = Color.FromArgb(30, 41, 59),
+                Text = "Install / Update Start Menu & Desktop shortcuts",
+                UseMnemonic = false
             };
 
             chkLaunchLiveOnFinish = new CheckBox
             {
                 Dock = DockStyle.Top,
-                Height = 32,
+                Height = 28,
                 Checked = false,
-                ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                Text = "Open Client01 Live Screen (Shadow View) when I click Finish"
+                ForeColor = Color.FromArgb(30, 41, 59),
+                Text = "Open Client01 Live Screen (Shadow View) on Finish",
+                UseMnemonic = false
             };
 
             contentPanel.Controls.Add(chkLaunchLiveOnFinish);
-            contentPanel.Controls.Add(done);
+            contentPanel.Controls.Add(chkInstallShortcuts);
+            contentPanel.Controls.Add(body);
+            contentPanel.Controls.Add(title);
         }
 
         [STAThread]
