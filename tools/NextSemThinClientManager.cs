@@ -44,6 +44,8 @@ namespace NextSemThinClientManager
         private string detectedHostIp = "This PC's LAN IP";
         private string detectedRdpUsers = "Any authorized Windows user";
         private string detectedActiveRdpUser = "";
+        private int thinClientCount = 1;
+        private NumericUpDown numThinClients;
 
         private Panel topHeader;
         private Label lblHeaderTitle;
@@ -343,7 +345,8 @@ namespace NextSemThinClientManager
 
                 g.FillRectangle(bCard, 22, 266, 136, 36);
                 g.DrawRectangle(penBox, 22, 266, 136, 36);
-                g.DrawString("Thin Client\nAny LAN / RDP", fBox, bWhite, new RectangleF(22, 269, 136, 32), sf);
+                string tcLabel = thinClientCount == 1 ? "1 Thin Client" : (thinClientCount + " Thin Clients");
+                g.DrawString(tcLabel + "\nAny LAN / RDP", fBox, bWhite, new RectangleF(22, 269, 136, 32), sf);
             }
         }
 
@@ -566,8 +569,9 @@ namespace NextSemThinClientManager
 
             var body = new Label
             {
-                Dock = DockStyle.Fill,
-                Padding = new Padding(0, 14, 0, 0),
+                Dock = DockStyle.Top,
+                Height = 165,
+                Padding = new Padding(0, 10, 0, 0),
                 Font = new Font("Segoe UI", 9.5f),
                 ForeColor = Color.FromArgb(51, 65, 85),
                 UseMnemonic = false,
@@ -576,10 +580,56 @@ namespace NextSemThinClientManager
                     "  1. Fix WiFi (DHCP) & Ethernet (Private LAN Profile)\r\n" +
                     "  2. Enable Remote Desktop (Port 3389) & Firewall\r\n" +
                     "  3. Enable Simultaneous Screen Shadowing (Host + Thin Client)\r\n" +
-                    "  4. Verify Host IP, Authorized Users & LAN Readiness\r\n\r\n" +
-                    "Click Next to start."
+                    "  4. Verify Host IP, Authorized Users & LAN Readiness"
             };
 
+            var countPanel = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 46,
+                Padding = new Padding(0, 8, 0, 0)
+            };
+
+            var lblCount = new Label
+            {
+                AutoSize = true,
+                Location = new Point(0, 12),
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(15, 23, 42),
+                Text = "How many Thin Clients will connect?",
+                UseMnemonic = false
+            };
+
+            numThinClients = new NumericUpDown
+            {
+                Minimum = 1,
+                Maximum = 20,
+                Value = thinClientCount,
+                Width = 64,
+                Location = new Point(250, 9),
+                Font = new Font("Segoe UI", 9.5f)
+            };
+            numThinClients.ValueChanged += (s, e) =>
+            {
+                thinClientCount = (int)numThinClients.Value;
+                if (leftBanner != null && !leftBanner.IsDisposed) leftBanner.Invalidate();
+            };
+
+            countPanel.Controls.Add(lblCount);
+            countPanel.Controls.Add(numThinClients);
+
+            var hint = new Label
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(0, 8, 0, 0),
+                Font = new Font("Segoe UI", 9f),
+                ForeColor = Color.FromArgb(71, 85, 105),
+                UseMnemonic = false,
+                Text = "Each Thin Client gets its own simultaneous Windows session. Click Next > to start."
+            };
+
+            contentPanel.Controls.Add(hint);
+            contentPanel.Controls.Add(countPanel);
             contentPanel.Controls.Add(body);
             contentPanel.Controls.Add(title);
         }
@@ -717,10 +767,19 @@ namespace NextSemThinClientManager
                     Write-Output ($all -join ', ')
                 "));
                 if (!string.IsNullOrWhiteSpace(authUsers)) detectedRdpUsers = authUsers.Trim();
-                fixItems[3].State = StepItemState.Success;
-                fixItems[3].Detail = string.IsNullOrWhiteSpace(authUsers)
-                    ? "Verified Remote Desktop Users group."
-                    : "Authorized accounts on this PC: " + detectedRdpUsers;
+                int userCount = string.IsNullOrWhiteSpace(authUsers) ? 0 : authUsers.Split(',').Length;
+                if (thinClientCount > 1 && userCount < thinClientCount)
+                {
+                    fixItems[3].State = StepItemState.Warning;
+                    fixItems[3].Detail = "Target: " + thinClientCount + " Thin Clients, found " + userCount + " account(s): " + detectedRdpUsers + " (create " + (thinClientCount - userCount) + " more for separate logins).";
+                }
+                else
+                {
+                    fixItems[3].State = StepItemState.Success;
+                    fixItems[3].Detail = string.IsNullOrWhiteSpace(authUsers)
+                        ? "Verified Remote Desktop Users group for " + thinClientCount + " Thin Client(s)."
+                        : "Ready for " + thinClientCount + " Thin Client(s) | Accounts: " + detectedRdpUsers;
+                }
                 fixProgress.Value = 100;
 
                 lblFixSummary.ForeColor = Color.FromArgb(22, 163, 74);
@@ -812,14 +871,14 @@ namespace NextSemThinClientManager
                     if (activeSessions.Count > 0)
                     {
                         verifyItems[3].State = StepItemState.Success;
-                        verifyItems[3].Detail = "Active Thin Client session(s): " + string.Join(", ", activeSessions);
+                        verifyItems[3].Detail = "Connected (" + activeSessions.Count + "/" + thinClientCount + "): " + string.Join(", ", activeSessions);
                     }
                     else
                     {
                         verifyItems[3].State = string.IsNullOrWhiteSpace(primaryIp) ? StepItemState.Warning : StepItemState.Success;
                         verifyItems[3].Detail = string.IsNullOrWhiteSpace(primaryIp)
                             ? "No active LAN connection detected yet. Connect Ethernet or WiFi."
-                            : "Host ready on " + primaryIp + " (Port 3389). Waiting for Thin Client to connect.";
+                            : "Host ready on " + primaryIp + " for up to " + thinClientCount + " Thin Client(s).";
                     }
                 });
             }
@@ -949,7 +1008,7 @@ namespace NextSemThinClientManager
                 $reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NextSemThinClientManager'
                 New-Item -Path $reg -Force | Out-Null
                 Set-ItemProperty -Path $reg -Name 'DisplayName' -Value 'NextSem ThinClient Manager'
-                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.12'
+                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.13'
                 Set-ItemProperty -Path $reg -Name 'Publisher' -Value 'NextSem Ecosystem'
                 Set-ItemProperty -Path $reg -Name 'InstallLocation' -Value '" + dirEsc + @"'
                 Set-ItemProperty -Path $reg -Name 'DisplayIcon' -Value ('" + destEsc + @",0')
