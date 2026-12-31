@@ -531,98 +531,107 @@ namespace NextSemThinClientManager
         {
             if (!IsAdministrator())
             {
-                lblFixSummary.Text = "Opening Administrator window (please click Yes on UAC)...";
-                if (!ElevateAndRestart("--autofix"))
+                lblFixSummary.ForeColor = Color.FromArgb(217, 119, 6);
+                lblFixSummary.Text = "Administrator permission was not granted. Click Next > to verify host.";
+                foreach (var it in fixItems)
                 {
-                    lblFixSummary.ForeColor = Color.FromArgb(217, 119, 6);
-                    lblFixSummary.Text = "Admin prompt canceled. Showing read-only status — click Next > to verify.";
-                    foreach (var it in fixItems)
-                    {
-                        it.State = StepItemState.Warning;
-                        it.Detail = "Skipped (Administrator permission was canceled).";
-                    }
-                    fixCardsPanel.Invalidate();
-                    btnNext.Enabled = true;
-                    btnBack.Enabled = true;
+                    it.State = StepItemState.Warning;
+                    it.Detail = "Skipped (Run as Administrator to apply system changes).";
                 }
+                fixProgress.Value = 100;
+                fixCompleted = true;
+                fixCardsPanel.Invalidate();
+                btnNext.Enabled = true;
+                btnBack.Enabled = true;
                 return;
             }
 
             btnNext.Enabled = false;
             btnBack.Enabled = false;
 
-            // Step 1
-            fixItems[0].State = StepItemState.Running;
-            fixItems[0].Detail = "Setting WiFi to DHCP and Ethernet to Private...";
-            fixCardsPanel.Invalidate();
-            await Task.Run(() => RunPowerShellCapture(@"
-                Get-NetAdapter | Where-Object { $_.Name -match 'Wi-?Fi' -and $_.Status -eq 'Up' } | ForEach-Object { Set-NetIPInterface -InterfaceAlias $_.Name -Dhcp Enabled -ErrorAction SilentlyContinue }
-                Get-NetAdapter | Where-Object { $_.Name -match 'Ethernet' -and $_.Status -eq 'Up' } | ForEach-Object { Set-NetConnectionProfile -InterfaceAlias $_.Name -NetworkCategory Private -ErrorAction SilentlyContinue }
-            "));
-            fixItems[0].State = StepItemState.Success;
-            fixItems[0].Detail = "WiFi set to DHCP & Ethernet set to Private (No IP conflict).";
-            fixProgress.Value = 25;
-            fixCardsPanel.Invalidate();
+            try
+            {
+                // Step 1
+                fixItems[0].State = StepItemState.Running;
+                fixItems[0].Detail = "Setting WiFi to DHCP and Ethernet to Private...";
+                fixCardsPanel.Invalidate();
+                await Task.Run(() => RunPowerShellCapture(@"
+                    Get-NetAdapter | Where-Object { $_.Name -match 'Wi-?Fi' -and $_.Status -eq 'Up' } | ForEach-Object { Set-NetIPInterface -InterfaceAlias $_.Name -Dhcp Enabled -ErrorAction SilentlyContinue }
+                    Get-NetAdapter | Where-Object { $_.Name -match 'Ethernet' -and $_.Status -eq 'Up' } | ForEach-Object { Set-NetConnectionProfile -InterfaceAlias $_.Name -NetworkCategory Private -ErrorAction SilentlyContinue }
+                "));
+                fixItems[0].State = StepItemState.Success;
+                fixItems[0].Detail = "WiFi set to DHCP & Ethernet set to Private (No IP conflict).";
+                fixProgress.Value = 25;
+                fixCardsPanel.Invalidate();
 
-            // Step 2
-            fixItems[1].State = StepItemState.Running;
-            fixItems[1].Detail = "Enabling TermService, Port 3389 Firewall & disabling NLA...";
-            fixCardsPanel.Invalidate();
-            await Task.Run(() => RunPowerShellCapture(@"
-                Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name 'fDenyTSConnections' -Value 0 -Force
-                Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name 'fSingleSessionPerUser' -Value 0 -Force
-                Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name 'UserAuthentication' -Value 0 -Force
-                Set-Service -Name TermService -StartupType Automatic
-                Start-Service -Name TermService
-                Enable-NetFirewallRule -DisplayGroup 'Remote Desktop' -ErrorAction SilentlyContinue
-            "));
-            fixItems[1].State = StepItemState.Success;
-            fixItems[1].Detail = "Remote Desktop & Port 3389 Firewall enabled (NLA relaxed).";
-            fixProgress.Value = 50;
-            fixCardsPanel.Invalidate();
+                // Step 2
+                fixItems[1].State = StepItemState.Running;
+                fixItems[1].Detail = "Enabling TermService, Port 3389 Firewall & disabling NLA...";
+                fixCardsPanel.Invalidate();
+                await Task.Run(() => RunPowerShellCapture(@"
+                    Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name 'fDenyTSConnections' -Value 0 -Force
+                    Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name 'fSingleSessionPerUser' -Value 0 -Force
+                    Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name 'UserAuthentication' -Value 0 -Force
+                    Set-Service -Name TermService -StartupType Automatic
+                    Start-Service -Name TermService
+                    Enable-NetFirewallRule -DisplayGroup 'Remote Desktop' -ErrorAction SilentlyContinue
+                "));
+                fixItems[1].State = StepItemState.Success;
+                fixItems[1].Detail = "Remote Desktop & Port 3389 Firewall enabled (NLA relaxed).";
+                fixProgress.Value = 50;
+                fixCardsPanel.Invalidate();
 
-            // Step 3
-            fixItems[2].State = StepItemState.Running;
-            fixItems[2].Detail = "Configuring Shadow=2 & AllowRemoteRPC=1...";
-            fixCardsPanel.Invalidate();
-            await Task.Run(() => RunPowerShellCapture(@"
-                $p = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'
-                if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }
-                Set-ItemProperty -Path $p -Name 'Shadow' -Value 2 -Type DWord -Force
-                Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name 'AllowRemoteRPC' -Value 1 -Type DWord -Force
-                Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name 'Shadow' -Value 2 -Type DWord -Force
-            "));
-            fixItems[2].State = StepItemState.Success;
-            fixItems[2].Detail = "Simultaneous Host + Thin Client screen viewing enabled.";
-            fixProgress.Value = 75;
-            fixCardsPanel.Invalidate();
+                // Step 3
+                fixItems[2].State = StepItemState.Running;
+                fixItems[2].Detail = "Configuring Shadow=2 & AllowRemoteRPC=1...";
+                fixCardsPanel.Invalidate();
+                await Task.Run(() => RunPowerShellCapture(@"
+                    $p = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'
+                    if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }
+                    Set-ItemProperty -Path $p -Name 'Shadow' -Value 2 -Type DWord -Force
+                    Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name 'AllowRemoteRPC' -Value 1 -Type DWord -Force
+                    Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name 'Shadow' -Value 2 -Type DWord -Force
+                "));
+                fixItems[2].State = StepItemState.Success;
+                fixItems[2].Detail = "Simultaneous Host + Thin Client screen viewing enabled.";
+                fixProgress.Value = 75;
+                fixCardsPanel.Invalidate();
 
-            // Step 4
-            fixItems[3].State = StepItemState.Running;
-            fixItems[3].Detail = "Checking & authorizing Client01 and cisco accounts...";
-            fixCardsPanel.Invalidate();
-            string authUsers = await Task.Run(() => RunPowerShellCapture(@"
-                $list = @()
-                foreach ($u in @('Client01', 'cisco')) {
-                    if (Get-LocalUser -Name $u -ErrorAction SilentlyContinue) {
-                        Add-LocalGroupMember -Group 'Remote Desktop Users' -Member $u -ErrorAction SilentlyContinue
-                        $list += $u
+                // Step 4
+                fixItems[3].State = StepItemState.Running;
+                fixItems[3].Detail = "Checking & authorizing Client01 and cisco accounts...";
+                fixCardsPanel.Invalidate();
+                string authUsers = await Task.Run(() => RunPowerShellCapture(@"
+                    $list = @()
+                    foreach ($u in @('Client01', 'cisco')) {
+                        if (Get-LocalUser -Name $u -ErrorAction SilentlyContinue) {
+                            Add-LocalGroupMember -Group 'Remote Desktop Users' -Member $u -ErrorAction SilentlyContinue
+                            $list += $u
+                        }
                     }
-                }
-                Write-Output ($list -join ', ')
-            "));
-            fixItems[3].State = StepItemState.Success;
-            fixItems[3].Detail = string.IsNullOrWhiteSpace(authUsers)
-                ? "Verified Remote Desktop Users group."
-                : "Authorized accounts: " + authUsers;
-            fixProgress.Value = 100;
-            fixCardsPanel.Invalidate();
+                    Write-Output ($list -join ', ')
+                "));
+                fixItems[3].State = StepItemState.Success;
+                fixItems[3].Detail = string.IsNullOrWhiteSpace(authUsers)
+                    ? "Verified Remote Desktop Users group."
+                    : "Authorized accounts: " + authUsers;
+                fixProgress.Value = 100;
 
-            lblFixSummary.ForeColor = Color.FromArgb(22, 163, 74);
-            lblFixSummary.Text = "All 4 steps completed! Review results above, then click Next >.";
-            fixCompleted = true;
-            btnNext.Enabled = true;
-            btnBack.Enabled = true;
+                lblFixSummary.ForeColor = Color.FromArgb(22, 163, 74);
+                lblFixSummary.Text = "All 4 steps completed! Review results above, then click Next >.";
+            }
+            catch (Exception ex)
+            {
+                lblFixSummary.ForeColor = Color.FromArgb(220, 38, 38);
+                lblFixSummary.Text = "Configuration warning: " + ex.Message + " — click Next > to continue.";
+            }
+            finally
+            {
+                fixCompleted = true;
+                btnNext.Enabled = true;
+                btnBack.Enabled = true;
+                if (fixCardsPanel != null && !fixCardsPanel.IsDisposed) fixCardsPanel.Invalidate();
+            }
         }
 
         private void BuildStepVerify()
@@ -642,50 +651,64 @@ namespace NextSemThinClientManager
 
         private async void RunVerificationAsync()
         {
-            await Task.Run(() =>
+            try
             {
-                string netOut = RunPowerShellCapture(@"
-                    $ips = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|vEthernet|Virtual' -and $_.IPAddress -notmatch '^127\.|^169\.254\.' }
-                    ($ips | ForEach-Object { $_.InterfaceAlias + ': ' + $_.IPAddress }) -join '  |  '
-                ");
-                verifyItems[0].State = string.IsNullOrWhiteSpace(netOut) ? StepItemState.Warning : StepItemState.Success;
-                verifyItems[0].Detail = string.IsNullOrWhiteSpace(netOut) ? "No active LAN IP found." : netOut;
-
-                string rdpOut = RunPowerShellCapture(@"
-                    $ts = Get-Service TermService -ErrorAction SilentlyContinue
-                    $p = Get-NetTCPConnection -LocalPort 3389 -State Listen -ErrorAction SilentlyContinue
-                    Write-Output ($ts.Status.ToString() + '|' + ([bool]$p).ToString())
-                ");
-                bool rdpOk = rdpOut.Contains("Running") && rdpOut.Contains("True");
-                verifyItems[1].State = rdpOk ? StepItemState.Success : StepItemState.Warning;
-                verifyItems[1].Detail = rdpOk ? "TermService is Running & Port 3389 is Listening." : "RDP check: " + rdpOut;
-
-                string usersOut = RunPowerShellCapture(@"
-                    (Get-LocalGroupMember 'Remote Desktop Users' -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }) -join ', '
-                ");
-                verifyItems[2].State = string.IsNullOrWhiteSpace(usersOut) ? StepItemState.Warning : StepItemState.Success;
-                verifyItems[2].Detail = string.IsNullOrWhiteSpace(usersOut) ? "No users in Remote Desktop Users." : usersOut;
-
-                try
+                await Task.Run(() =>
                 {
-                    var reply = new Ping().Send("192.168.10.10", 1200);
-                    if (reply != null && reply.Status == IPStatus.Success)
+                    string netOut = RunPowerShellCapture(@"
+                        $ips = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|vEthernet|Virtual' -and $_.IPAddress -notmatch '^127\.|^169\.254\.' }
+                        ($ips | ForEach-Object { $_.InterfaceAlias + ': ' + $_.IPAddress }) -join '  |  '
+                    ");
+                    verifyItems[0].State = string.IsNullOrWhiteSpace(netOut) ? StepItemState.Warning : StepItemState.Success;
+                    verifyItems[0].Detail = string.IsNullOrWhiteSpace(netOut) ? "No active LAN IP found." : netOut;
+
+                    string rdpOut = RunPowerShellCapture(@"
+                        $ts = Get-Service TermService -ErrorAction SilentlyContinue
+                        $p = Get-NetTCPConnection -LocalPort 3389 -State Listen -ErrorAction SilentlyContinue
+                        Write-Output ($ts.Status.ToString() + '|' + ([bool]$p).ToString())
+                    ");
+                    bool rdpOk = rdpOut.Contains("Running") && rdpOut.Contains("True");
+                    verifyItems[1].State = rdpOk ? StepItemState.Success : StepItemState.Warning;
+                    verifyItems[1].Detail = rdpOk ? "TermService is Running & Port 3389 is Listening." : "RDP check: " + rdpOut;
+
+                    string usersOut = RunPowerShellCapture(@"
+                        (Get-LocalGroupMember 'Remote Desktop Users' -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }) -join ', '
+                    ");
+                    verifyItems[2].State = string.IsNullOrWhiteSpace(usersOut) ? StepItemState.Warning : StepItemState.Success;
+                    verifyItems[2].Detail = string.IsNullOrWhiteSpace(usersOut) ? "No users in Remote Desktop Users." : usersOut;
+
+                    try
                     {
-                        verifyItems[3].State = StepItemState.Success;
-                        verifyItems[3].Detail = "Thin Client 192.168.10.10 is ONLINE (" + reply.RoundtripTime + " ms).";
+                        var reply = new Ping().Send("192.168.10.10", 1200);
+                        if (reply != null && reply.Status == IPStatus.Success)
+                        {
+                            verifyItems[3].State = StepItemState.Success;
+                            verifyItems[3].Detail = "Thin Client 192.168.10.10 is ONLINE (" + reply.RoundtripTime + " ms).";
+                        }
+                        else
+                        {
+                            verifyItems[3].State = StepItemState.Warning;
+                            verifyItems[3].Detail = "192.168.10.10 did not respond (check LAN cable or power).";
+                        }
                     }
-                    else
+                    catch
                     {
                         verifyItems[3].State = StepItemState.Warning;
-                        verifyItems[3].Detail = "192.168.10.10 did not respond (check LAN cable or power).";
+                        verifyItems[3].Detail = "192.168.10.10 unreachable.";
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                foreach (var it in verifyItems)
+                {
+                    if (it.State == StepItemState.Running)
+                    {
+                        it.State = StepItemState.Warning;
+                        it.Detail = "Verification warning: " + ex.Message;
                     }
                 }
-                catch
-                {
-                    verifyItems[3].State = StepItemState.Warning;
-                    verifyItems[3].Detail = "192.168.10.10 unreachable.";
-                }
-            });
+            }
             if (verifyCardsPanel != null && !verifyCardsPanel.IsDisposed) verifyCardsPanel.Invalidate();
         }
 
@@ -779,7 +802,7 @@ namespace NextSemThinClientManager
                 $reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NextSemThinClientManager'
                 New-Item -Path $reg -Force | Out-Null
                 Set-ItemProperty -Path $reg -Name 'DisplayName' -Value 'NextSem ThinClient Manager'
-                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.5'
+                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.8'
                 Set-ItemProperty -Path $reg -Name 'Publisher' -Value 'NextSem Ecosystem'
                 Set-ItemProperty -Path $reg -Name 'InstallLocation' -Value '" + dirEsc + @"'
                 Set-ItemProperty -Path $reg -Name 'DisplayIcon' -Value ('" + destEsc + @",0')
@@ -843,6 +866,30 @@ namespace NextSemThinClientManager
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (s, e) =>
+            {
+                MessageBox.Show(
+                    "An unexpected error occurred:\r\n" + e.Exception.Message,
+                    "NextSem ThinClient Setup",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+            };
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+            {
+                var ex = e.ExceptionObject as Exception;
+                if (ex != null)
+                {
+                    MessageBox.Show(
+                        "An unexpected error occurred:\r\n" + ex.Message,
+                        "NextSem ThinClient Setup",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+                }
+            };
+
             if (args.Length > 0 && args[0] == "--install")
             {
                 InstallAsApp();
