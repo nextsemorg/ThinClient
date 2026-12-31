@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Net.NetworkInformation;
+using System.Reflection;
 using System.Security.Principal;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -99,8 +100,16 @@ namespace NextSemThinClientManager
             };
             try
             {
-                var ico = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-                if (ico != null) picHeaderIcon.Image = ico.ToBitmap();
+                using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("nextsem-thinclient.png"))
+                {
+                    if (stream != null)
+                        picHeaderIcon.Image = Image.FromStream(stream);
+                }
+                if (picHeaderIcon.Image == null)
+                {
+                    var ico = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                    if (ico != null) picHeaderIcon.Image = ico.ToBitmap();
+                }
             }
             catch { }
 
@@ -207,6 +216,8 @@ namespace NextSemThinClientManager
         {
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             if (picHeaderIcon.Image != null)
             {
                 g.DrawImage(picHeaderIcon.Image, 54, 34, 72, 72);
