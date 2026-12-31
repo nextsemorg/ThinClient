@@ -70,3 +70,13 @@ If a Windows 11 update (e.g., `10.0.26100.8115`) blocks concurrent sessions:
 scripts\fix-rdpwrap-26100.bat
 scripts\fix-concurrent-kickout.bat
 ```
+
+
+---
+
+## Multi-Client Performance Rule (`/learn`)
+Running two or more Thin Clients simultaneously must NEVER slow down the Host PC:
+- **GPU Offloading**: Enable `bEnumerateHWBeforeSW = 1` and `AVCHardwareEncodePreferred = 1` under `HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` so RDP screen encoding uses GPU hardware instead of CPU.
+- **Foreground Responsiveness**: Set `Win32PrioritySeparation = 38` (`0x26`) under `HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl`.
+- **Lightweight RDP Rendering**: In `Default.rdp`, enable `bitmapcachepersistenable:i:1` and disable heavy window-drag/menu animations (`disable full window drag:i:1`, `disable menu anims:i:1`).
+- **No `mstsc` Unknown Publisher Popup**: Launch local test/live view via `mstsc.exe /v:127.0.0.2 /w:1280 /h:720` (with `cmdkey` `TERMSRV/127.0.0.2`) instead of an unsigned `.rdp` file.
