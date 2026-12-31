@@ -37,10 +37,12 @@ namespace NextSemThinClientManager
         {
             "Easy step-by-step setup for Multi-Seat RDP & Live Screen",
             "Each step updates live below so you can see exactly what happened.",
-            "Verifying Host IP, Remote Desktop, User Accounts & Thin Client Ping.",
-            "Use these exact details on your Thin Client (192.168.10.10).",
+            "Verifying Host IP, Remote Desktop, User Accounts & LAN Readiness.",
+            "Use your Host PC's LAN IP and any authorized Windows account on your Thin Client.",
             "Everything is configured and saved on your PC."
         };
+        private string detectedHostIp = "This PC's LAN IP";
+        private string detectedRdpUsers = "Any authorized Windows user";
 
         private Panel topHeader;
         private Label lblHeaderTitle;
@@ -237,7 +239,7 @@ namespace NextSemThinClientManager
                 // Clean mini network diagram: Host PC -> LAN -> Thin Client
                 g.FillRectangle(bCard, 22, 206, 136, 36);
                 g.DrawRectangle(penBox, 22, 206, 136, 36);
-                g.DrawString("Host PC\n192.168.10.1", fBox, bWhite, new RectangleF(22, 209, 136, 32), sf);
+                g.DrawString("Host PC\n" + detectedHostIp, fBox, bWhite, new RectangleF(22, 209, 136, 32), sf);
 
                 using (var penArrow = new Pen(Color.FromArgb(56, 189, 248), 2f))
                 {
@@ -246,7 +248,7 @@ namespace NextSemThinClientManager
 
                 g.FillRectangle(bCard, 22, 266, 136, 36);
                 g.DrawRectangle(penBox, 22, 266, 136, 36);
-                g.DrawString("Thin Client\n192.168.10.10", fBox, bWhite, new RectangleF(22, 269, 136, 32), sf);
+                g.DrawString("Thin Client\nAny LAN / RDP", fBox, bWhite, new RectangleF(22, 269, 136, 32), sf);
             }
         }
 
@@ -468,10 +470,10 @@ namespace NextSemThinClientManager
                 UseMnemonic = false,
                 Text =
                     "This wizard prepares your Windows 11 PC for Thin Clients in 4 clear steps:\r\n\r\n" +
-                    "  1. Fix WiFi (DHCP) & Ethernet (192.168.10.1 Private)\r\n" +
+                    "  1. Fix WiFi (DHCP) & Ethernet (Private LAN Profile)\r\n" +
                     "  2. Enable Remote Desktop (Port 3389) & Firewall\r\n" +
                     "  3. Enable Simultaneous Screen Shadowing (Host + Thin Client)\r\n" +
-                    "  4. Verify Host & Ping Thin Client (192.168.10.10)\r\n\r\n" +
+                    "  4. Verify Host IP, Authorized Users & LAN Readiness\r\n\r\n" +
                     "Click Next to start."
             };
 
@@ -488,7 +490,7 @@ namespace NextSemThinClientManager
                     new StatusRowItem { Title = "1. Network & IP Routing", Detail = "Waiting to set WiFi DHCP & Ethernet Private...", State = StepItemState.Pending },
                     new StatusRowItem { Title = "2. Remote Desktop & Firewall", Detail = "Waiting to enable Port 3389 & NLA compatibility...", State = StepItemState.Pending },
                     new StatusRowItem { Title = "3. Simultaneous Live Screen (Shadowing)", Detail = "Waiting to enable Host + Thin Client dual view...", State = StepItemState.Pending },
-                    new StatusRowItem { Title = "4. Thin Client User Accounts", Detail = "Waiting to authorize Client01 & cisco...", State = StepItemState.Pending }
+                    new StatusRowItem { Title = "4. Remote Desktop User Accounts", Detail = "Waiting to detect & authorize local Windows accounts...", State = StepItemState.Pending }
                 };
             }
 
@@ -599,22 +601,23 @@ namespace NextSemThinClientManager
 
                 // Step 4
                 fixItems[3].State = StepItemState.Running;
-                fixItems[3].Detail = "Checking & authorizing Client01 and cisco accounts...";
+                fixItems[3].Detail = "Detecting & authorizing enabled local Windows accounts for RDP...";
                 fixCardsPanel.Invalidate();
                 string authUsers = await Task.Run(() => RunPowerShellCapture(@"
-                    $list = @()
-                    foreach ($u in @('Client01', 'cisco')) {
-                        if (Get-LocalUser -Name $u -ErrorAction SilentlyContinue) {
-                            Add-LocalGroupMember -Group 'Remote Desktop Users' -Member $u -ErrorAction SilentlyContinue
-                            $list += $u
-                        }
+                    $enabled = Get-LocalUser | Where-Object { $_.Enabled -eq $true -and $_.Name -notmatch '^(Administrator|Guest|DefaultAccount|WDAGUtilityAccount)$' }
+                    foreach ($u in $enabled) {
+                        Add-LocalGroupMember -Group 'Remote Desktop Users' -Member $u.Name -ErrorAction SilentlyContinue
                     }
-                    Write-Output ($list -join ', ')
+                    $rdp = Get-LocalGroupMember -Group 'Remote Desktop Users' -ErrorAction SilentlyContinue | ForEach-Object { ($_.Name -split '\\')[-1] }
+                    $admins = Get-LocalGroupMember -Group 'Administrators' -ErrorAction SilentlyContinue | ForEach-Object { ($_.Name -split '\\')[-1] }
+                    $all = ($rdp + $admins) | Where-Object { $_ -and $_ -ne 'Administrator' } | Select-Object -Unique
+                    Write-Output ($all -join ', ')
                 "));
+                if (!string.IsNullOrWhiteSpace(authUsers)) detectedRdpUsers = authUsers.Trim();
                 fixItems[3].State = StepItemState.Success;
                 fixItems[3].Detail = string.IsNullOrWhiteSpace(authUsers)
                     ? "Verified Remote Desktop Users group."
-                    : "Authorized accounts: " + authUsers;
+                    : "Authorized accounts on this PC: " + detectedRdpUsers;
                 fixProgress.Value = 100;
 
                 lblFixSummary.ForeColor = Color.FromArgb(22, 163, 74);
@@ -641,7 +644,7 @@ namespace NextSemThinClientManager
                 new StatusRowItem { Title = "1. Host Network (Ethernet & WiFi)", Detail = "Checking active IPv4 addresses...", State = StepItemState.Running },
                 new StatusRowItem { Title = "2. Remote Desktop Service (Port 3389)", Detail = "Checking TermService & listener...", State = StepItemState.Running },
                 new StatusRowItem { Title = "3. Authorized Thin Client Accounts", Detail = "Checking Remote Desktop Users...", State = StepItemState.Running },
-                new StatusRowItem { Title = "4. Thin Client Reachability (192.168.10.10)", Detail = "Pinging Thin Client over LAN...", State = StepItemState.Running }
+                new StatusRowItem { Title = "4. Active Thin Client / LAN Readiness", Detail = "Checking active RDP sessions & LAN status...", State = StepItemState.Running }
             };
 
             verifyCardsPanel = CreateStatusCardsContainer(verifyItems);
@@ -659,6 +662,15 @@ namespace NextSemThinClientManager
                         $ips = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|vEthernet|Virtual' -and $_.IPAddress -notmatch '^127\.|^169\.254\.' }
                         ($ips | ForEach-Object { $_.InterfaceAlias + ': ' + $_.IPAddress }) -join '  |  '
                     ");
+                    string primaryIp = RunPowerShellCapture(@"
+                        $ip = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|vEthernet|Virtual' -and $_.IPAddress -notmatch '^127\.|^169\.254\.' } | Sort-Object @{Expression={if($_.InterfaceAlias -match 'Ethernet'){0}else{1}}} | Select-Object -First 1 -ExpandProperty IPAddress
+                        Write-Output $ip
+                    ").Trim();
+                    if (!string.IsNullOrWhiteSpace(primaryIp))
+                    {
+                        detectedHostIp = primaryIp;
+                        if (leftBanner != null && !leftBanner.IsDisposed) leftBanner.Invalidate();
+                    }
                     verifyItems[0].State = string.IsNullOrWhiteSpace(netOut) ? StepItemState.Warning : StepItemState.Success;
                     verifyItems[0].Detail = string.IsNullOrWhiteSpace(netOut) ? "No active LAN IP found." : netOut;
 
@@ -672,29 +684,35 @@ namespace NextSemThinClientManager
                     verifyItems[1].Detail = rdpOk ? "TermService is Running & Port 3389 is Listening." : "RDP check: " + rdpOut;
 
                     string usersOut = RunPowerShellCapture(@"
-                        (Get-LocalGroupMember 'Remote Desktop Users' -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }) -join ', '
+                        $rdp = Get-LocalGroupMember 'Remote Desktop Users' -ErrorAction SilentlyContinue | ForEach-Object { ($_.Name -split '\\')[-1] }
+                        $admins = Get-LocalGroupMember 'Administrators' -ErrorAction SilentlyContinue | ForEach-Object { ($_.Name -split '\\')[-1] }
+                        (($rdp + $admins) | Where-Object { $_ -and $_ -ne 'Administrator' } | Select-Object -Unique) -join ', '
                     ");
+                    if (!string.IsNullOrWhiteSpace(usersOut)) detectedRdpUsers = usersOut.Trim();
                     verifyItems[2].State = string.IsNullOrWhiteSpace(usersOut) ? StepItemState.Warning : StepItemState.Success;
-                    verifyItems[2].Detail = string.IsNullOrWhiteSpace(usersOut) ? "No users in Remote Desktop Users." : usersOut;
+                    verifyItems[2].Detail = string.IsNullOrWhiteSpace(usersOut) ? "No authorized RDP users found." : usersOut.Trim();
 
-                    try
+                    string qwOut = RunExeCapture("qwinsta.exe", "");
+                    var activeSessions = new List<string>();
+                    foreach (string line in qwOut.Split('\n'))
                     {
-                        var reply = new Ping().Send("192.168.10.10", 1200);
-                        if (reply != null && reply.Status == IPStatus.Success)
+                        var m = Regex.Match(line, @"^\s*(rdp-tcp#\d+)\s+(\S+)\s+(\d+)\s+Active", RegexOptions.IgnoreCase);
+                        if (m.Success)
                         {
-                            verifyItems[3].State = StepItemState.Success;
-                            verifyItems[3].Detail = "Thin Client 192.168.10.10 is ONLINE (" + reply.RoundtripTime + " ms).";
-                        }
-                        else
-                        {
-                            verifyItems[3].State = StepItemState.Warning;
-                            verifyItems[3].Detail = "192.168.10.10 did not respond (check LAN cable or power).";
+                            activeSessions.Add(m.Groups[2].Value + " (Session " + m.Groups[3].Value + ")");
                         }
                     }
-                    catch
+                    if (activeSessions.Count > 0)
                     {
-                        verifyItems[3].State = StepItemState.Warning;
-                        verifyItems[3].Detail = "192.168.10.10 unreachable.";
+                        verifyItems[3].State = StepItemState.Success;
+                        verifyItems[3].Detail = "Active Thin Client session(s): " + string.Join(", ", activeSessions);
+                    }
+                    else
+                    {
+                        verifyItems[3].State = string.IsNullOrWhiteSpace(primaryIp) ? StepItemState.Warning : StepItemState.Success;
+                        verifyItems[3].Detail = string.IsNullOrWhiteSpace(primaryIp)
+                            ? "No active LAN connection detected yet. Connect Ethernet or WiFi."
+                            : "Host ready on " + primaryIp + " (Port 3389). Waiting for Thin Client to connect.";
                     }
                 });
             }
@@ -722,17 +740,17 @@ namespace NextSemThinClientManager
                 ForeColor = Color.FromArgb(51, 65, 85),
                 UseMnemonic = false,
                 Text =
-                    "Enter these settings on your Thin Client (192.168.10.10):\r\n\r\n" +
-                    "  • Host / Server IP : 192.168.10.1\r\n" +
-                    "  • Username         : Client01  (or cisco)\r\n\r\n" +
+                    "Enter these details on any Thin Client connected to your network:\r\n\r\n" +
+                    "  • Host / Server IP : " + detectedHostIp + "\r\n" +
+                    "  • Username         : " + detectedRdpUsers + "\r\n\r\n" +
                     "Simultaneous Live View:\r\n" +
-                    "Click below anytime to view and control Client01's live screen on this Host PC without disconnecting the Thin Client:"
+                    "Click below anytime to view and control an active Thin Client's live screen on this Host PC without disconnecting it:"
             };
 
             var btnLive = new Button
             {
-                Text = "Watch & Control Client01 Live",
-                Width = 230,
+                Text = "Watch & Control Active Thin Client",
+                Width = 250,
                 Height = 30,
                 Location = new Point(22, 178),
                 FlatStyle = FlatStyle.System
@@ -747,6 +765,7 @@ namespace NextSemThinClientManager
         {
             string qw = RunExeCapture("qwinsta.exe", "");
             int sessionId = 0;
+            string currentUser = Environment.UserName;
             foreach (string line in qw.Split('\n'))
             {
                 var m = Regex.Match(line, @"^\s*(rdp-tcp#\d+)\s+(\S+)\s+(\d+)\s+Active", RegexOptions.IgnoreCase);
@@ -754,7 +773,7 @@ namespace NextSemThinClientManager
                 {
                     string user = m.Groups[2].Value;
                     int id = int.Parse(m.Groups[3].Value);
-                    if (user.Equals("Client01", StringComparison.OrdinalIgnoreCase))
+                    if (!user.Equals(currentUser, StringComparison.OrdinalIgnoreCase))
                     {
                         sessionId = id;
                         break;
@@ -768,7 +787,12 @@ namespace NextSemThinClientManager
             }
             else
             {
-                Process.Start("mstsc.exe", "/v:127.0.0.2");
+                MessageBox.Show(
+                    "No active Thin Client RDP session is currently connected.\r\n\r\nConnect from your Thin Client using IP: " + detectedHostIp + "\r\nThen click this button again to shadow its live screen.",
+                    "NextSem ThinClient Manager",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
             }
         }
 
@@ -802,7 +826,7 @@ namespace NextSemThinClientManager
                 $reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NextSemThinClientManager'
                 New-Item -Path $reg -Force | Out-Null
                 Set-ItemProperty -Path $reg -Name 'DisplayName' -Value 'NextSem ThinClient Manager'
-                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.8'
+                Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.9'
                 Set-ItemProperty -Path $reg -Name 'Publisher' -Value 'NextSem Ecosystem'
                 Set-ItemProperty -Path $reg -Name 'InstallLocation' -Value '" + dirEsc + @"'
                 Set-ItemProperty -Path $reg -Name 'DisplayIcon' -Value ('" + destEsc + @",0')
@@ -831,7 +855,7 @@ namespace NextSemThinClientManager
                 ForeColor = Color.FromArgb(51, 65, 85),
                 UseMnemonic = false,
                 Text =
-                    "Setup has finished configuring your Windows 11 Host (192.168.10.1) for Thin Client connections (192.168.10.10).\r\n\r\n" +
+                    "Setup has finished configuring your Windows 11 Host (" + detectedHostIp + ") for Thin Client connections.\r\n\r\n" +
                     "Click Finish to exit Setup."
             };
 
@@ -851,7 +875,7 @@ namespace NextSemThinClientManager
                 Height = 28,
                 Checked = false,
                 ForeColor = Color.FromArgb(30, 41, 59),
-                Text = "Open Client01 Live Screen (Shadow View) on Finish",
+                Text = "Open Active Thin Client Live Screen (Shadow View) on Finish",
                 UseMnemonic = false
             };
 
